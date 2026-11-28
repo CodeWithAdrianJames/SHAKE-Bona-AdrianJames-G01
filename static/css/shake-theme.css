@@ -1116,7 +1116,8 @@ textarea.form-control { min-height: 4.75rem; }
 /* Password field with a show / hide toggle (data-shake-password-toggle). */
 .shake-password { position: relative; }
 .shake-password .form-control { padding-right: 2.75rem; }
-.shake-password .form-control.is-invalid { background-position: right 2.625rem center; padding-right: 4.5rem; }
+/* Invalid password fields keep only the eye toggle (the ring and the message mark the error). */
+.shake-password .form-control.is-invalid { background-image: none; padding-right: 2.75rem; }
 .shake-password-toggle {
     position: absolute;
     top: 0.3125rem;
@@ -1650,10 +1651,12 @@ tr:hover .shake-lane .shake-copy,
 .shake-form-block { margin: 0; padding: 1.5rem var(--shake-pad-x); min-width: 0; border: 0; }
 @media (min-width: 768px) { .shake-form-block { padding: 1.75rem; } }
 .shake-form-block + .shake-form-block { border-top: 1px solid var(--shake-line); }
+/* Legends float (Bootstrap) so they sit inside the fieldset padding; a following .row clears the float,
+   which cancels the row's negative gutter margin, so the legend drops its own margin in that case. */
 .shake-form-block-title {
     display: block;
-    float: none;
-    width: auto;
+    float: left;
+    width: 100%;
     margin-bottom: 1rem;
     padding: 0;
     font-family: var(--shake-font-ui);
@@ -1664,7 +1667,9 @@ tr:hover .shake-lane .shake-copy,
     text-transform: uppercase;
     color: var(--shake-ink-3);
 }
-.shake-form-block-title + .shake-form-block-hint { margin: -0.625rem 0 1rem; font-size: var(--shake-text-md); color: var(--shake-muted); }
+.shake-form-block-title:has(+ .row) { margin-bottom: 0; }
+.shake-form-block-title + .shake-form-block-hint { clear: left; margin: -0.625rem 0 1rem; font-size: var(--shake-text-md); color: var(--shake-muted); }
+.shake-form-block-hint + .row { margin-top: 0; }
 .shake-form-actions {
     display: flex;
     flex-wrap: wrap;
@@ -1684,7 +1689,94 @@ tr:hover .shake-lane .shake-copy,
 .shake-form-col-sm { max-width: 40rem; margin-inline: auto; }
 
 /* ==========================================================================
-   14. Reduced motion
+   14. Guest pages (sign in, register): mint brand panel | form column
+   ========================================================================== */
+
+.shake-auth { display: flex; min-height: 100vh; }
+.shake-auth-panel {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 31.25rem;
+    height: 100vh;
+    padding: 3rem 3.5rem 2.5rem;
+    background:
+        radial-gradient(28rem 22rem at 100% 0, var(--shake-glow-2) 0%, transparent 70%),
+        linear-gradient(180deg, var(--shake-rail-top) 0%, var(--shake-rail-top) 45%, var(--shake-rail-bottom) 100%);
+    border-inline-end: 1px solid var(--shake-rail-line);
+    overflow-y: auto;
+}
+.shake-auth-pitch { margin: auto 0; padding: 2.5rem 0; }
+.shake-auth-headline {
+    margin: 0 0 1rem;
+    font-weight: 800;
+    font-size: 2.125rem;
+    line-height: 2.5rem;
+    letter-spacing: -0.02em;
+    color: var(--shake-ink);
+}
+.shake-auth-headline span { color: var(--shake-teal); }
+.shake-auth-lede { margin: 0 0 3rem; font-size: var(--shake-text-base); color: var(--shake-muted); }
+.shake-auth-steps .shake-steps-item p { color: var(--shake-muted); }
+.shake-auth-steps .shake-steps-num { background: var(--shake-surface); }
+.shake-auth-steps .shake-steps-item.is-current .shake-steps-num { background: var(--shake-teal); }
+.shake-auth-steps .shake-steps-item::after { background: var(--shake-rail-line); }
+.shake-auth-trust {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    margin: 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--shake-rail-line);
+    font-size: var(--shake-text-md);
+    color: var(--shake-nav);
+}
+.shake-auth-trust .ti { font-size: 1.125rem; color: var(--shake-teal); }
+
+.shake-auth-main {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-width: 0;
+    background-color: var(--shake-canvas);
+    background-image: radial-gradient(40rem 22rem at 100% 0, var(--shake-glow-2) 0%, transparent 70%),
+                      linear-gradient(180deg, var(--shake-glow-1) 0, var(--shake-canvas) 26rem);
+    background-repeat: no-repeat;
+}
+.shake-auth-body { display: flex; align-items: center; justify-content: center; flex: 1 1 auto; padding: 3rem 1.5rem; }
+.shake-auth-form { width: 100%; max-width: 25rem; }
+.shake-auth-form-wide { max-width: 40rem; }
+.shake-auth-form h1 { margin: 0 0 0.375rem; }
+.shake-auth-sub { margin: 0 0 1.75rem; color: var(--shake-muted); }
+.shake-auth-sub strong { color: var(--shake-ink); }
+.shake-auth-form .shake-form-actions { border-radius: 0 0 var(--shake-radius-card) var(--shake-radius-card); background: var(--shake-surface); }
+.shake-auth-switch {
+    margin: 1.75rem 0 0;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--shake-line);
+    font-size: var(--shake-text-md);
+    color: var(--shake-muted);
+}
+.shake-auth-switch a { font-weight: 700; color: var(--shake-teal-deep); }
+.shake-auth-switch-center { padding-top: 0; border-top: 0; text-align: center; }
+.shake-auth-footer { padding-inline: 3rem; }
+.btn-lg { --tblr-btn-padding-y: 0.6875rem; --tblr-btn-font-size: var(--shake-text-base); }
+@media (min-width: 768px) { .shake-rules-2col > ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Below 992px the brand panel becomes a compact header: lockup + headline, no steps. */
+@media (max-width: 991.98px) {
+    .shake-auth { flex-direction: column; }
+    .shake-auth-panel { position: static; flex: 0 0 auto; height: auto; padding: 1.5rem 1.25rem 1.25rem; border-inline-end: 0; border-bottom: 1px solid var(--shake-rail-line); }
+    .shake-auth-pitch { padding: 1.25rem 0 0; }
+    .shake-auth-headline { font-size: 1.5rem; line-height: 1.875rem; margin: 0; }
+    .shake-auth-lede, .shake-auth-steps, .shake-auth-trust { display: none; }
+    .shake-auth-body { align-items: flex-start; padding: 2rem 1rem; }
+    .shake-auth-footer { padding-inline: 1rem; }
+}
+
+/* ==========================================================================
+   15. Reduced motion
    ========================================================================== */
 
 @media (prefers-reduced-motion: reduce) {
