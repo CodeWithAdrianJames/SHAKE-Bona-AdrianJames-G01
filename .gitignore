@@ -37,3 +37,6 @@ staticfiles/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Local UI reference mockups
+ui/screens/
