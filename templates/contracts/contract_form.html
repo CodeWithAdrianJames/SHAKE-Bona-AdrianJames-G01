@@ -2,18 +2,19 @@
 
 {% block title %}SHAKE — Edit contract {{ contract.contract_number }}{% endblock %}
 
+{% block breadcrumb %}
+    <li class="breadcrumb-item"><a href="{% url 'contract_list' %}">Contracts</a></li>
+    <li class="breadcrumb-item"><a href="{% url 'contract_detail' contract.pk %}">{{ contract.contract_number }}</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Edit metadata</li>
+{% endblock %}
+
+{% block messages %}{% endblock %}
+
 {% block content %}
 <div class="row justify-content-center">
     <div class="col-12 col-lg-10 col-xl-8">
         <div class="shake-page-head">
             <div class="shake-page-head-main">
-                <nav aria-label="breadcrumb">
-                    <ol class="breadcrumb">
-                        <li class="breadcrumb-item"><a href="{% url 'contract_list' %}">Contracts</a></li>
-                        <li class="breadcrumb-item"><a href="{% url 'contract_detail' contract.pk %}">{{ contract.contract_number }}</a></li>
-                        <li class="breadcrumb-item active" aria-current="page">Edit metadata</li>
-                    </ol>
-                </nav>
                 <h1>Edit contract metadata</h1>
                 <p class="shake-page-head-sub">Header context for <span class="font-mono-data">{{ contract.contract_number }}</span> &middot; enforces BR-10 date validity and BR-11 carrier binding.</p>
             </div>
@@ -23,6 +24,7 @@
                 </a>
             </div>
         </div>
+        {% include "includes/messages.html" %}
 
         <div class="card shake-form-card">
             <div class="card-body">

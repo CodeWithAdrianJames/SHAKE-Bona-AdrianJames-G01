@@ -2,16 +2,17 @@
 
 {% block title %}SHAKE — {% if is_admin_view %}All contracts{% else %}My contracts{% endif %}{% endblock %}
 
+{% block breadcrumb %}
+    <li class="breadcrumb-item">Workspace</li>
+    <li class="breadcrumb-item active" aria-current="page">Contracts</li>
+{% endblock %}
+
+{% block messages %}{% endblock %}
+
 {% block content %}
 <!-- Page header -->
 <div class="shake-page-head">
     <div class="shake-page-head-main">
-        <nav aria-label="breadcrumb">
-            <ol class="breadcrumb">
-                <li class="breadcrumb-item">Workspace</li>
-                <li class="breadcrumb-item active" aria-current="page">Contracts</li>
-            </ol>
-        </nav>
         <h1>{% if is_admin_view %}All contracts{% else %}My contracts{% endif %}</h1>
         <p class="shake-page-head-sub">
             {% if is_admin_view %}
@@ -27,6 +28,7 @@
         </a>
     </div>
 </div>
+{% include "includes/messages.html" %}
 
 <!-- Contract registry with integrated search & filters -->
 <section class="card mb-4" aria-labelledby="contracts-heading">

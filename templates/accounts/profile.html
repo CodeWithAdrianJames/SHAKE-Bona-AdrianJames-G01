@@ -2,16 +2,17 @@
 
 {% block title %}SHAKE — My profile{% endblock %}
 
+{% block breadcrumb %}
+    <li class="breadcrumb-item">Account</li>
+    <li class="breadcrumb-item active" aria-current="page">Profile</li>
+{% endblock %}
+
+{% block messages %}{% endblock %}
+
 {% block content %}
 <!-- Page header -->
 <div class="shake-page-head">
     <div class="shake-page-head-main">
-        <nav aria-label="breadcrumb">
-            <ol class="breadcrumb">
-                <li class="breadcrumb-item">Account</li>
-                <li class="breadcrumb-item active" aria-current="page">Profile</li>
-            </ol>
-        </nav>
         <h1>My profile</h1>
         <p class="shake-page-head-sub">Self-only account details, password, and local API tokens for this workstation.</p>
     </div>
@@ -24,6 +25,7 @@
         </a>
     </div>
 </div>
+{% include "includes/messages.html" %}
 
 <div class="row g-4 mb-4 align-items-start">
     <!-- Identity card (Deep Hull) -->

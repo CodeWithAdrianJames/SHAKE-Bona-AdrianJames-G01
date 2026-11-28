@@ -2,16 +2,17 @@
 
 {% block title %}SHAKE — Contract {{ contract.contract_number }}{% endblock %}
 
+{% block breadcrumb %}
+    <li class="breadcrumb-item"><a href="{% url 'contract_list' %}">Contracts</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ contract.contract_number }}</li>
+{% endblock %}
+
+{% block messages %}{% endblock %}
+
 {% block content %}
 <!-- Zone 1: header + export / action toolbar -->
 <div class="shake-page-head">
     <div class="shake-page-head-main">
-        <nav aria-label="breadcrumb">
-            <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="{% url 'contract_list' %}">Contracts</a></li>
-                <li class="breadcrumb-item active" aria-current="page">{{ contract.contract_number }}</li>
-            </ol>
-        </nav>
         <h1>
             <span class="font-mono-data">{{ contract.contract_number }}</span>
             <span class="shake-chip shake-chip-carrier" title="{{ contract.carrier.carrier_name }}">{{ contract.carrier.carrier_code }}</span>
@@ -50,6 +51,7 @@
         {% endif %}
     </div>
 </div>
+{% include "includes/messages.html" %}
 
 <!-- Zone 2: 4-cell contract metadata strip -->
 <section class="card shake-meta-strip" aria-label="Contract metadata">

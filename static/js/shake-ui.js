@@ -1,16 +1,18 @@
 /*
- * SHAKE "Settle" UI script — offline, dependency-free progressive enhancement.
+ * SHAKE UI script — offline, dependency-free progressive enhancement.
  *
  * Loaded once from templates/base.html via {% static 'js/shake-ui.js' %} (no CDN, no network requests).
  * Every page still works without it: links navigate, forms POST, and the server enforces POST,
  * CSRF, and ownership. This file only adds:
- *   1. Navigation rail: pinned state (localStorage "shake.sidebar.pinned") and the < 992px drawer.
+ *   1. Navigation rail: pinned open by default; unpinning (localStorage "shake.sidebar.pinned" = "0")
+ *      collapses it to the 72px rail. Below 992px it is a drawer.
  *   2. data-confirm prompts on destructive POST forms (delete, archive, revoke).
  *   3. Clipboard copy buttons ([data-shake-copy]) with 1.5 s "Copied" feedback.
  *   4. "/" keyboard shortcut that focuses a list search input ([data-shake-search-shortcut]).
  *   5. Live client-side filtering of the contract rate ledger ([data-shake-ledger]).
  *   6. Upload dropzone: drag-and-drop, selected-file cards, and the downward step highlight.
  *   7. Read-only values marked [data-shake-select-on-focus] select their text on focus (one-time API token).
+ *   8. Password fields get a show / hide toggle (the field keeps its name, id and attributes).
  */
 (function () {
     "use strict";
@@ -18,15 +20,16 @@
     var PIN_KEY = "shake.sidebar.pinned";
     var root = document.documentElement;
 
+    // Pinned is the default: only an explicit "0" (the user unpinned it) collapses the rail.
     function readPinned() {
-        try { return window.localStorage.getItem(PIN_KEY) === "1"; } catch (e) { return false; }
+        try { return window.localStorage.getItem(PIN_KEY) !== "0"; } catch (e) { return true; }
     }
     function writePinned(value) {
         try { window.localStorage.setItem(PIN_KEY, value ? "1" : "0"); } catch (e) { /* storage disabled: state lasts for this page only */ }
     }
 
-    // Applied before first paint (this script runs in <head>), so a pinned rail never flashes closed.
-    if (readPinned()) { root.classList.add("shake-rail-pinned"); }
+    // Applied before first paint (this script runs in <head>), so an unpinned rail never flashes open.
+    if (!readPinned()) { root.classList.add("shake-rail-collapsed"); }
 
     // ------------------------------------------------------------------
     // 2. Confirmation prompt for destructive POST forms. The message comes from the
@@ -57,7 +60,7 @@
 
         function syncPin() {
             if (!pin) { return; }
-            var pinned = root.classList.contains("shake-rail-pinned");
+            var pinned = !root.classList.contains("shake-rail-collapsed");
             pin.setAttribute("aria-pressed", pinned ? "true" : "false");
             var label = pinned ? "Let the sidebar collapse" : "Keep the sidebar open";
             pin.setAttribute("aria-label", label);
@@ -72,8 +75,8 @@
 
         if (pin) {
             pin.addEventListener("click", function (event) {
-                var pinned = !root.classList.contains("shake-rail-pinned");
-                root.classList.toggle("shake-rail-pinned", pinned);
+                var pinned = root.classList.contains("shake-rail-collapsed");
+                root.classList.toggle("shake-rail-collapsed", !pinned);
                 writePinned(pinned);
                 syncPin();
                 // A mouse click leaves focus on the button; drop it so :focus-within does not hold the rail open.
@@ -390,6 +393,38 @@
         render();
     }
 
+    // ------------------------------------------------------------------
+    // 8. Password show / hide. The input is wrapped, never renamed or replaced, so the form posts
+    //    exactly as before and Django's aria-describedby targets still resolve.
+    // ------------------------------------------------------------------
+    function initPasswordToggles() {
+        Array.prototype.forEach.call(document.querySelectorAll('input[type="password"]'), function (input) {
+            if (input.closest(".shake-password")) { return; }
+            var wrap = document.createElement("div");
+            wrap.className = "shake-password";
+            input.parentNode.insertBefore(wrap, input);
+            wrap.appendChild(input);
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "shake-password-toggle";
+            btn.setAttribute("aria-pressed", "false");
+            btn.setAttribute("aria-label", "Show password");
+            btn.setAttribute("data-shake-password-toggle", "");
+            var icon = document.createElement("i");
+            icon.className = "ti ti-eye";
+            icon.setAttribute("aria-hidden", "true");
+            btn.appendChild(icon);
+            btn.addEventListener("click", function () {
+                var show = input.type === "password";
+                input.type = show ? "text" : "password";
+                btn.setAttribute("aria-pressed", show ? "true" : "false");
+                btn.setAttribute("aria-label", show ? "Hide password" : "Show password");
+                icon.className = "ti " + (show ? "ti-eye-off" : "ti-eye");
+            });
+            wrap.appendChild(btn);
+        });
+    }
+
     onReady(function () {
         initRail();
         initCopy();
@@ -397,5 +432,6 @@
         initSelectOnFocus();
         initLedger();
         initUpload();
+        initPasswordToggles();
     });
 })();

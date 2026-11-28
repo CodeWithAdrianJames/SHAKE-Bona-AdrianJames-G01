@@ -2,16 +2,17 @@
 
 {% block title %}SHAKE — Operations admin dashboard{% endblock %}
 
+{% block breadcrumb %}
+    <li class="breadcrumb-item">Administration</li>
+    <li class="breadcrumb-item active" aria-current="page">Admin overview</li>
+{% endblock %}
+
+{% block messages %}{% endblock %}
+
 {% block content %}
 <!-- Page header -->
 <div class="shake-page-head">
     <div class="shake-page-head-main">
-        <nav aria-label="breadcrumb">
-            <ol class="breadcrumb">
-                <li class="breadcrumb-item">Administration</li>
-                <li class="breadcrumb-item active" aria-current="page">Admin overview</li>
-            </ol>
-        </nav>
         <h1>Operations Admin Control Center</h1>
         <p class="shake-page-head-sub">{{ user.department|default:"Operations Administration" }} &middot; system-wide contracts, users, and carriers on this workstation.</p>
     </div>
@@ -21,6 +22,7 @@
         </a>
     </div>
 </div>
+{% include "includes/messages.html" %}
 
 <!-- Tier 1: KPI strip -->
 <section class="shake-kpi-strip" aria-label="System metrics">

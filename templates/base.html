@@ -3,33 +3,35 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}SHAKE — Deep water, clear data{% endblock %}</title>
-    <meta name="theme-color" content="#0E2A3B">
+    <title>{% block title %}SHAKE — Structured Handling and Automated Knowledge Extraction{% endblock %}</title>
+    <meta name="theme-color" content="#E7F3F1">
     <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
-    {# Offline Tabler (Bootstrap 5) + Tabler Icons + SHAKE "Settle" theme with bundled WOFF2 fonts. No CDN, no Google Fonts. #}
+    {# Offline Tabler (Bootstrap 5) + Tabler Icons + SHAKE theme with bundled WOFF2 fonts. No CDN, no Google Fonts. #}
     <link href="{% static 'vendor/tabler/css/tabler.min.css' %}" rel="stylesheet">
     <link href="{% static 'vendor/tabler/icons/tabler-icons.min.css' %}" rel="stylesheet">
     <link href="{% static 'css/shake-theme.css' %}" rel="stylesheet">
-    {# Local UI script. Loaded in <head> so the pinned-rail state is applied before first paint; everything else waits for DOMContentLoaded. #}
+    {# Local UI script. Loaded in <head> so the collapsed-rail state is applied before first paint; everything else waits for DOMContentLoaded. #}
     <script src="{% static 'js/shake-ui.js' %}"></script>
     {% block extra_head %}{% endblock %}
 </head>
-<body class="{% if user.is_authenticated %}shake-has-rail{% endif %}">
+<body class="{% if user.is_authenticated %}shake-has-rail{% else %}shake-guest{% endif %}">
 {% with url_name=request.resolver_match.url_name %}
+{% block page %}
 <div class="page">
     {% if user.is_authenticated %}
     {% if user.role == 'ADMIN' %}{% url 'admin_dashboard' as home_url %}{% else %}{% url 'encoder_dashboard' as home_url %}{% endif %}
-    <!-- Deep Hull navigation rail: 72px compact rail, expands to 252px on hover / keyboard focus, optional pin (shake.sidebar.pinned). -->
+    <!-- Mint sidebar: pinned open at 240px by default; unpinned it is a 72px rail that expands over the canvas
+         on hover / keyboard focus (localStorage shake.sidebar.pinned = "0"). Below 992px it is a drawer. -->
     <aside class="shake-rail" id="shake-rail" aria-label="Primary navigation" data-shake-rail>
         <div class="shake-rail-inner">
             <div class="shake-rail-head">
                 <a class="shake-rail-brand" href="{{ home_url }}" aria-label="SHAKE home">
-                    {% include "partials/shake_mark.html" with tone="hull" crop=True extra_class="shake-rail-mark" %}
+                    {% include "partials/shake_mark.html" with tone="light" crop=True extra_class="shake-rail-mark" %}
                     <span class="shake-wordmark shake-rail-fade" aria-hidden="true">SHAKE</span>
                 </a>
                 <button type="button" class="shake-rail-pin shake-rail-fade d-none d-lg-inline-flex" data-shake-pin
-                        aria-pressed="false" aria-label="Keep the sidebar open" title="Keep the sidebar open">
-                    <i class="ti ti-pin" aria-hidden="true"></i>
+                        aria-pressed="true" aria-label="Let the sidebar collapse" title="Let the sidebar collapse">
+                    <i class="ti ti-pinned" aria-hidden="true"></i>
                 </button>
                 <button type="button" class="shake-rail-pin d-lg-none" data-shake-drawer-close aria-label="Close navigation">
                     <i class="ti ti-x" aria-hidden="true"></i>
@@ -43,7 +45,7 @@
                         {% if user.role != 'ADMIN' %}
                         <li>
                             <a class="shake-rail-link {% if url_name == 'encoder_dashboard' %}is-active{% endif %}" href="{% url 'encoder_dashboard' %}" {% if url_name == 'encoder_dashboard' %}aria-current="page"{% endif %} title="Dashboard">
-                                <i class="ti ti-layout-dashboard" aria-hidden="true"></i><span class="shake-rail-label">Dashboard</span>
+                                <i class="ti ti-layout-grid" aria-hidden="true"></i><span class="shake-rail-label">Dashboard</span>
                             </a>
                         </li>
                         {% endif %}
@@ -66,7 +68,7 @@
                     <ul class="shake-rail-list">
                         <li>
                             <a class="shake-rail-link {% if url_name == 'admin_dashboard' %}is-active{% endif %}" href="{% url 'admin_dashboard' %}" {% if url_name == 'admin_dashboard' %}aria-current="page"{% endif %} title="Admin overview">
-                                <i class="ti ti-layout-dashboard" aria-hidden="true"></i><span class="shake-rail-label">Admin overview</span>
+                                <i class="ti ti-layout-grid" aria-hidden="true"></i><span class="shake-rail-label">Admin overview</span>
                             </a>
                         </li>
                         <li>
@@ -100,7 +102,10 @@
 
             <div class="shake-rail-footer">
                 <span class="shake-rail-footer-dot" aria-hidden="true"></span>
-                <span class="shake-rail-fade">contract in · structured data out · nothing leaves the device</span>
+                <span class="shake-rail-status shake-rail-fade">
+                    <span class="shake-rail-status-title">Offline engine ready</span>
+                    <span class="shake-rail-status-sub">Nothing leaves this device</span>
+                </span>
             </div>
         </div>
     </aside>
@@ -109,59 +114,49 @@
 
     <div class="page-wrapper">
         {% if user.is_authenticated %}
-        <!-- Top utility bar -->
+        <!-- Top row: breadcrumb on the left, greeting + role + avatar on the right. -->
         <header class="shake-topbar d-print-none">
-            <div class="container-xl d-flex align-items-center gap-3">
-                <button type="button" class="btn btn-outline-secondary btn-icon d-lg-none" data-shake-drawer-open
+            <div class="container-xl shake-topbar-inner">
+                <button type="button" class="shake-topbar-toggle d-lg-none" data-shake-drawer-open
                         aria-controls="shake-rail" aria-expanded="false" aria-label="Open navigation">
                     <i class="ti ti-menu-2" aria-hidden="true"></i>
                 </button>
                 <span class="d-lg-none">{% include "partials/shake_lockup.html" with tone="light" scale="sm" href=home_url %}</span>
-                <a href="{% url 'profile' %}" class="ms-auto d-flex align-items-center gap-2 text-reset text-decoration-none">
-                    <span class="d-none d-sm-flex flex-column align-items-end gap-1">
-                        <span class="shake-user-name">{{ user.full_name_or_username }}</span>
-                        <span class="badge {% if user.role == 'ADMIN' %}badge-role-admin{% else %}badge-role-encoder{% endif %}">{{ user.get_role_display }}</span>
+                <nav class="shake-topbar-crumbs" aria-label="breadcrumb">
+                    <ol class="breadcrumb">{% block breadcrumb %}{% endblock %}</ol>
+                </nav>
+                <a href="{% url 'profile' %}" class="shake-user" aria-label="Your profile: {{ user.full_name_or_username }}, {{ user.get_role_display }}">
+                    <span class="shake-user-text d-none d-sm-flex">
+                        <span class="shake-user-greet">Hi, {{ user.first_name|default:user.username }}</span>
+                        <span class="shake-user-role">{{ user.get_role_display }}</span>
                     </span>
                     {% if user.profile_photo %}
-                        <img src="{{ user.profile_photo.url }}" alt="{{ user.username }}" class="shake-avatar">
+                        <img src="{{ user.profile_photo.url }}" alt="" class="shake-avatar">
                     {% else %}
-                        <span class="shake-avatar-fallback" title="{{ user.full_name_or_username }}">{{ user.initials }}</span>
+                        <span class="shake-avatar-fallback" aria-hidden="true">{{ user.initials }}</span>
                     {% endif %}
                 </a>
             </div>
         </header>
         {% endif %}
 
-        <!-- Main workspace (Manifest Paper ground) -->
         <main class="page-body flex-grow-1">
             <div class="container-xl">
-                {% if messages %}
-                    <div class="mb-4" aria-live="polite">
-                        {% for message in messages %}
-                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show d-flex align-items-center gap-2" role="alert">
-                                {% if message.tags == 'success' %}
-                                    {% include "partials/shake_state.html" with state="structured" tone="light" %}
-                                {% else %}
-                                    <i class="ti shake-alert-icon {% if message.tags == 'danger' or message.tags == 'error' %}ti-alert-octagon{% elif message.tags == 'warning' %}ti-alert-triangle{% else %}ti-info-circle{% endif %}"></i>
-                                {% endif %}
-                                <div>{{ message }}</div>
-                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                            </div>
-                        {% endfor %}
-                    </div>
-                {% endif %}
-
+                {% block page_head %}{% endblock %}
+                {% block messages %}{% include "includes/messages.html" %}{% endblock %}
                 {% block content %}{% endblock %}
             </div>
         </main>
 
-        <footer class="shake-footer py-3 mt-auto d-print-none">
-            <div class="container-xl">
-                <span>SHAKE &middot; Structured Handling and Automated Knowledge Extraction</span>
+        <footer class="shake-footer mt-auto d-print-none">
+            <div class="container-xl shake-footer-inner">
+                <span><strong>SHAKE</strong> &middot; Structured Handling and Automated Knowledge Extraction</span>
+                <span>Data stays on this workstation</span>
             </div>
         </footer>
     </div>
 </div>
+{% endblock page %}
 {% endwith %}
 <div id="shake-copy-status" class="shake-visually-hidden" aria-live="polite"></div>
 

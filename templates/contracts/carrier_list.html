@@ -2,16 +2,17 @@
 
 {% block title %}SHAKE — Carrier profiles{% endblock %}
 
+{% block breadcrumb %}
+    <li class="breadcrumb-item">Administration</li>
+    <li class="breadcrumb-item active" aria-current="page">Carriers</li>
+{% endblock %}
+
+{% block messages %}{% endblock %}
+
 {% block content %}
 <!-- Page header -->
 <div class="shake-page-head">
     <div class="shake-page-head-main">
-        <nav aria-label="breadcrumb">
-            <ol class="breadcrumb">
-                <li class="breadcrumb-item">Administration</li>
-                <li class="breadcrumb-item active" aria-current="page">Carriers</li>
-            </ol>
-        </nav>
         <h1>Shipping carrier profiles</h1>
         <p class="shake-page-head-sub">Admin-managed carrier registry and parser template versions; codes and names stay unique (BR-03).</p>
     </div>
@@ -21,6 +22,7 @@
         </a>
     </div>
 </div>
+{% include "includes/messages.html" %}
 
 <section class="card" data-shake-ledger aria-labelledby="carriers-heading">
     <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">

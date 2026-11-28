@@ -2,18 +2,19 @@
 
 {% block title %}SHAKE — Edit profile{% endblock %}
 
+{% block breadcrumb %}
+    <li class="breadcrumb-item">Account</li>
+    <li class="breadcrumb-item"><a href="{% url 'profile' %}">Profile</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Edit</li>
+{% endblock %}
+
+{% block messages %}{% endblock %}
+
 {% block content %}
 <div class="row justify-content-center">
     <div class="col-12 col-lg-10 col-xl-8">
         <div class="shake-page-head">
             <div class="shake-page-head-main">
-                <nav aria-label="breadcrumb">
-                    <ol class="breadcrumb">
-                        <li class="breadcrumb-item">Account</li>
-                        <li class="breadcrumb-item"><a href="{% url 'profile' %}">Profile</a></li>
-                        <li class="breadcrumb-item active" aria-current="page">Edit</li>
-                    </ol>
-                </nav>
                 <h1>Update your SHAKE profile</h1>
                 <p class="shake-page-head-sub">Personal details, department, contact number, and avatar. Username and role stay read-only.</p>
             </div>
@@ -23,6 +24,7 @@
                 </a>
             </div>
         </div>
+        {% include "includes/messages.html" %}
 
         <div class="card shake-form-card">
             <div class="card-body">

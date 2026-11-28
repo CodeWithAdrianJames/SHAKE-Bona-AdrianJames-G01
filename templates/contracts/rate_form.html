@@ -2,20 +2,21 @@
 
 {% block title %}SHAKE — {% if is_edit %}Edit freight rate{% else %}Add freight rate{% endif %}{% endblock %}
 
+{% block breadcrumb %}
+    <li class="breadcrumb-item"><a href="{% url 'contract_list' %}">Contracts</a></li>
+    <li class="breadcrumb-item"><a href="{% url 'contract_detail' contract.pk %}">{{ contract.contract_number }}</a></li>
+    <li class="breadcrumb-item active" aria-current="page">
+        {% if is_edit %}Edit rate #{{ rate.line_item_sequence }}{% else %}Add rate row{% endif %}
+    </li>
+{% endblock %}
+
+{% block messages %}{% endblock %}
+
 {% block content %}
 <div class="row justify-content-center">
     <div class="col-12 col-lg-10 col-xl-8">
         <div class="shake-page-head">
             <div class="shake-page-head-main">
-                <nav aria-label="breadcrumb">
-                    <ol class="breadcrumb">
-                        <li class="breadcrumb-item"><a href="{% url 'contract_list' %}">Contracts</a></li>
-                        <li class="breadcrumb-item"><a href="{% url 'contract_detail' contract.pk %}">{{ contract.contract_number }}</a></li>
-                        <li class="breadcrumb-item active" aria-current="page">
-                            {% if is_edit %}Edit rate #{{ rate.line_item_sequence }}{% else %}Add rate row{% endif %}
-                        </li>
-                    </ol>
-                </nav>
                 <h1>{% if is_edit %}Edit base freight rate #{{ rate.line_item_sequence }}{% else %}Add base freight rate row{% endif %}</h1>
                 <p class="shake-page-head-sub">Contract <span class="font-mono-data">{{ contract.contract_number }}</span> ({{ contract.carrier.carrier_code }}) &middot; enforces BR-12 positive rates and BR-13 distinct ports.</p>
             </div>
@@ -25,6 +26,7 @@
                 </a>
             </div>
         </div>
+        {% include "includes/messages.html" %}
 
         <div class="card shake-form-card">
             <div class="card-body">

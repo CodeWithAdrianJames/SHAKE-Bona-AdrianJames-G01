@@ -2,20 +2,21 @@
 
 {% block title %}SHAKE — {% if is_edit %}Edit carrier {{ carrier.carrier_code }}{% else %}Create carrier profile{% endif %}{% endblock %}
 
+{% block breadcrumb %}
+    <li class="breadcrumb-item">Administration</li>
+    <li class="breadcrumb-item"><a href="{% url 'carrier_list' %}">Carriers</a></li>
+    <li class="breadcrumb-item active" aria-current="page">
+        {% if is_edit %}Edit {{ carrier.carrier_code }}{% else %}New carrier{% endif %}
+    </li>
+{% endblock %}
+
+{% block messages %}{% endblock %}
+
 {% block content %}
 <div class="row justify-content-center">
     <div class="col-12 col-lg-10 col-xl-8">
         <div class="shake-page-head">
             <div class="shake-page-head-main">
-                <nav aria-label="breadcrumb">
-                    <ol class="breadcrumb">
-                        <li class="breadcrumb-item">Administration</li>
-                        <li class="breadcrumb-item"><a href="{% url 'carrier_list' %}">Carriers</a></li>
-                        <li class="breadcrumb-item active" aria-current="page">
-                            {% if is_edit %}Edit {{ carrier.carrier_code }}{% else %}New carrier{% endif %}
-                        </li>
-                    </ol>
-                </nav>
                 <h1>{% if is_edit %}Edit carrier profile <span class="shake-chip shake-chip-carrier">{{ carrier.carrier_code }}</span>{% else %}Create shipping carrier profile{% endif %}</h1>
                 <p class="shake-page-head-sub">Carrier codes and registered names stay unique across all contracts (BR-03).</p>
             </div>
@@ -25,6 +26,7 @@
                 </a>
             </div>
         </div>
+        {% include "includes/messages.html" %}
 
         <div class="card shake-form-card">
             <div class="card-body">

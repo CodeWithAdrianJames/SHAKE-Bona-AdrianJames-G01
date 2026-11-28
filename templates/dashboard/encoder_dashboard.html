@@ -2,16 +2,17 @@
 
 {% block title %}SHAKE — Freight analyst dashboard{% endblock %}
 
+{% block breadcrumb %}
+    <li class="breadcrumb-item">Workspace</li>
+    <li class="breadcrumb-item active" aria-current="page">Dashboard</li>
+{% endblock %}
+
+{% block messages %}{% endblock %}
+
 {% block content %}
 <!-- Page header: breadcrumb + title + subtitle | primary CTAs -->
 <div class="shake-page-head">
     <div class="shake-page-head-main">
-        <nav aria-label="breadcrumb">
-            <ol class="breadcrumb">
-                <li class="breadcrumb-item">Workspace</li>
-                <li class="breadcrumb-item active" aria-current="page">Dashboard</li>
-            </ol>
-        </nav>
         <h1>Freight analyst and contract encoder workspace</h1>
         <p class="shake-page-head-sub">{{ user.department|default:"Pricing & Tariff Management" }} &middot; carrier PDFs in, structured rate rows out, all on this device.</p>
     </div>
@@ -22,6 +23,7 @@
         </a>
     </div>
 </div>
+{% include "includes/messages.html" %}
 
 <!-- Tier 1: KPI strip (Deep Hull hero + three white KPI cards) -->
 <section class="shake-kpi-strip" aria-label="Workspace metrics">

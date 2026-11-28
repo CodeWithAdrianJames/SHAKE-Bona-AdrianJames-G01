@@ -2,16 +2,17 @@
 
 {% block title %}SHAKE — Upload contract PDF{% endblock %}
 
+{% block breadcrumb %}
+    <li class="breadcrumb-item"><a href="{% url 'contract_list' %}">Contracts</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Upload PDF</li>
+{% endblock %}
+
+{% block messages %}{% endblock %}
+
 {% block content %}
 <!-- Page header -->
 <div class="shake-page-head">
     <div class="shake-page-head-main">
-        <nav aria-label="breadcrumb">
-            <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="{% url 'contract_list' %}">Contracts</a></li>
-                <li class="breadcrumb-item active" aria-current="page">Upload PDF</li>
-            </ol>
-        </nav>
         <h1>Upload Ocean Freight Contract PDF</h1>
         <p class="shake-page-head-sub">Shake the contract loose, let the data settle. Parsing, table stitching, and storage all run on this device.</p>
     </div>
@@ -21,6 +22,7 @@
         </a>
     </div>
 </div>
+{% include "includes/messages.html" %}
 
 <div class="row g-4">
     <!-- Left (7): upload form -->

@@ -3,17 +3,19 @@ One form field: label, control, then errors and help (includes/field_feedback.ht
 visible fields through this partial, one by one inside <fieldset class="shake-form-block"> groups.
 Usage: {% include "includes/form_field.html" with field=form.contract_number %}
 The template that uses it must include includes/form_errors.html (non-field errors and hidden fields) and must
-render every visible field of the form (no field may be dropped). The required asterisk is decorative
-(aria-hidden): Django already sets the "required" attribute on the control, which screen readers announce.
+render every visible field of the form (no field may be dropped).
+Required fields carry no marker (Django sets the "required" attribute, which screen readers announce);
+optional fields get a quiet "Optional" tag at the end of the label, as in the reference screens.
+optional_inline=True keeps the tag next to the label text instead of the far edge (file pickers).
 {% endcomment %}{% if field.field.widget.input_type == 'checkbox' %}
-<div class="form-check mb-0 mt-md-4 pt-md-2">
+<div class="form-check mb-0">
     {{ field }}
     <label for="{{ field.id_for_label }}" class="form-check-label">{{ field.label }}</label>
     {% include "includes/field_feedback.html" %}
 </div>
 {% else %}
-<label for="{{ field.id_for_label }}" class="form-label">
-    {{ field.label }}{% if field.field.required %}<span class="shake-required" aria-hidden="true">*</span>{% endif %}
+<label for="{{ field.id_for_label }}" class="form-label{% if optional_inline %} justify-content-start{% endif %}">
+    <span>{{ field.label }}{% if optional_inline and not field.field.required %}<span class="shake-optional shake-optional-inline">Optional</span>{% endif %}</span>{% if not optional_inline and not field.field.required %}<span class="shake-optional">Optional</span>{% endif %}
 </label>
 {{ field }}
 {% include "includes/field_feedback.html" %}
