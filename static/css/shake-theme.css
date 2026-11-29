@@ -2205,8 +2205,9 @@ html:has(.shake-landing) { scroll-behavior: smooth; }
 }
 .shake-lp-proof li { display: inline-flex; align-items: center; gap: 0.5rem; }
 .shake-lp-proof .ti { font-size: 1rem; color: var(--shake-teal); }
-.shake-lp-hero-art { display: flex; justify-content: center; }
-.shake-lp-art { display: block; width: 100%; max-width: 20rem; height: auto; }
+.shake-lp-hero-art { display: flex; justify-content: center; overflow: visible; }
+/* overflow: visible lets the column sweep (section 18) start left of the SVG box without clipping. */
+.shake-lp-art { display: block; width: 100%; max-width: 20rem; height: auto; overflow: visible; }
 @media (min-width: 768px) { .shake-lp-art { max-width: 26rem; } }
 @media (min-width: 992px) {
     .shake-lp-hero { padding: 4.5rem 0 2.5rem; }
@@ -2702,9 +2703,12 @@ html:has(.shake-landing) { scroll-behavior: smooth; }
    Everything that moves is inside (prefers-reduced-motion: no-preference) and animates only
    opacity and transform. Animations use `backwards` fill, so once they finish each element is back
    on its own resting style and hover transforms still apply.
-   On load only the hero dot matrix moves: its twelve column bands (.shake-dot-col-1 -> 12, left to
-   right by cx) slide in from translateX(-18px) scale(0.75), 70 ms apart, between 0.05 s and 1.15 s.
-   The top bar, hero copy, proof row and product preview are static from first paint.
+   On load the hero sweeps in from the left. The dot matrix's twelve column bands (.shake-dot-col-1
+   -> 12, left to right by cx) slide in from translateX(-64px) scale(0.72), 440 ms each, 95 ms apart
+   from 0.05 s, settled by ~1.54 s. Alongside, the hero copy (H1, lede, Get started, proof row) glides
+   in from translateX(-22px) (the 20px phone gutter below 768px), 460 ms each, at 0.08 / 0.22 /
+   0.36 / 0.50 s.
+   The top bar and the product preview are static from first paint.
    Below the fold, [data-shake-reveal] blocks fade up once as they enter the viewport. The hidden
    state needs html.shake-reveal-armed, which shake-ui.js sets only when IntersectionObserver
    exists and motion is allowed, so without the script every block is simply visible.
@@ -2761,25 +2765,42 @@ html:has(.shake-landing) { scroll-behavior: smooth; }
     .shake-rail-link:hover,
     .shake-rail-link:focus-visible { transform: translateY(-1px); }
 
-    /* --- Hero dot matrix: twelve column bands sweep in from left to right (delay 50 + 70n ms,
-       330 ms each, so the last band settles at 1.15 s). Nothing else on the page animates on load. --- */
+    /* --- Hero dot matrix: twelve column bands sweep in from left to right (delay 50 + 95n ms,
+       440 ms each, so the last band settles at ~1.54 s). The SVG has overflow: visible, so bands
+       entering from 64px to the left are never clipped. --- */
     .shake-lp-art [class^="shake-dot-col-"] {
         transform-box: fill-box;
         transform-origin: 50% 50%;
-        animation: shake-lp-sweep 330ms var(--shake-ease-settle) backwards;
+        animation: shake-lp-sweep 440ms var(--shake-ease-settle) backwards;
     }
     .shake-lp-art .shake-dot-col-1  { animation-delay: 50ms; }
-    .shake-lp-art .shake-dot-col-2  { animation-delay: 120ms; }
-    .shake-lp-art .shake-dot-col-3  { animation-delay: 190ms; }
-    .shake-lp-art .shake-dot-col-4  { animation-delay: 260ms; }
-    .shake-lp-art .shake-dot-col-5  { animation-delay: 330ms; }
-    .shake-lp-art .shake-dot-col-6  { animation-delay: 400ms; }
-    .shake-lp-art .shake-dot-col-7  { animation-delay: 470ms; }
-    .shake-lp-art .shake-dot-col-8  { animation-delay: 540ms; }
-    .shake-lp-art .shake-dot-col-9  { animation-delay: 610ms; }
-    .shake-lp-art .shake-dot-col-10 { animation-delay: 680ms; }
-    .shake-lp-art .shake-dot-col-11 { animation-delay: 750ms; }
-    .shake-lp-art .shake-dot-col-12 { animation-delay: 820ms; }
+    .shake-lp-art .shake-dot-col-2  { animation-delay: 145ms; }
+    .shake-lp-art .shake-dot-col-3  { animation-delay: 240ms; }
+    .shake-lp-art .shake-dot-col-4  { animation-delay: 335ms; }
+    .shake-lp-art .shake-dot-col-5  { animation-delay: 430ms; }
+    .shake-lp-art .shake-dot-col-6  { animation-delay: 525ms; }
+    .shake-lp-art .shake-dot-col-7  { animation-delay: 620ms; }
+    .shake-lp-art .shake-dot-col-8  { animation-delay: 715ms; }
+    .shake-lp-art .shake-dot-col-9  { animation-delay: 810ms; }
+    .shake-lp-art .shake-dot-col-10 { animation-delay: 905ms; }
+    .shake-lp-art .shake-dot-col-11 { animation-delay: 1000ms; }
+    .shake-lp-art .shake-dot-col-12 { animation-delay: 1095ms; }
+
+    /* --- Hero copy glides in from the left alongside the forming document (top bar stays static).
+       The start offset never exceeds the page gutter, so no glyph crosses the viewport edge:
+       22px from 768px up (2rem gutter), 1.25rem below (the phone gutter). --- */
+    .shake-lp-hero-copy { --shake-glide-x: -22px; }
+    .shake-lp-display,
+    .shake-lp-lede,
+    .shake-lp-hero-cta,
+    .shake-lp-proof { animation: shake-lp-glide 460ms var(--shake-ease-settle) backwards; }
+    .shake-lp-display  { animation-delay: 80ms; }
+    .shake-lp-lede     { animation-delay: 220ms; }
+    .shake-lp-hero-cta { animation-delay: 360ms; }
+    .shake-lp-proof    { animation-delay: 500ms; }
+}
+@media (prefers-reduced-motion: no-preference) and (max-width: 767.98px) {
+    .shake-lp-hero-copy { --shake-glide-x: -1.25rem; }
 }
 
 /* --- Scroll reveal (screen only, so print never inherits a hidden block) --- */
@@ -2799,8 +2820,12 @@ html:has(.shake-landing) { scroll-behavior: smooth; }
 }
 
 @keyframes shake-lp-sweep {
-    from { opacity: 0; transform: translateX(-18px) scale(0.75); }
+    from { opacity: 0; transform: translateX(-64px) scale(0.72); }
     to   { opacity: 1; transform: translateX(0) scale(1); }
+}
+@keyframes shake-lp-glide {
+    from { opacity: 0; transform: translateX(var(--shake-glide-x, -22px)); }
+    to   { opacity: 1; transform: translateX(0); }
 }
 /* The reveal ends on the element's own resting style (no `to` step). */
 @keyframes shake-lp-reveal { from { opacity: 0; transform: translateY(16px); } }
