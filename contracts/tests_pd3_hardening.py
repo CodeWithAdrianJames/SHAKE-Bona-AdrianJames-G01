@@ -656,8 +656,8 @@ class PD3MessagesAndPRGTests(PD3FixtureMixin, TestCase):
 class PD3AuthenticationGuardTests(PD3FixtureMixin, TestCase):
     def test_anonymous_get_requests_redirect_to_login_on_every_core_view(self):
         pk = self.contract_a.pk
+        # `/` (name "dashboard") is the public landing page: see the test below.
         urls = [
-            reverse("dashboard"),
             reverse("dashboard_root"),
             reverse("encoder_dashboard"),
             reverse("admin_dashboard"),
@@ -682,6 +682,17 @@ class PD3AuthenticationGuardTests(PD3FixtureMixin, TestCase):
                 self.assertEqual(response.status_code, 302)
                 self.assertTrue(response["Location"].startswith(f"{login_url}?next="))
         self.assertEqual(ExportRecord.objects.count(), 0)
+
+    def test_anonymous_root_renders_public_landing_without_workspace_data(self):
+        response = self.client.get(reverse("dashboard"))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "dashboard/landing.html")
+        self.assertContains(response, f'href="{reverse("login")}"')
+        self.assertContains(response, f'href="{reverse("register")}"')
+        # The public page never leaks real workspace records or the signed-in shell.
+        self.assertNotContains(response, self.contract_a.contract_number)
+        self.assertNotContains(response, 'id="shake-rail"')
+        self.assertNotContains(response, reverse("contract_list"))
 
     def test_anonymous_post_requests_redirect_to_login_and_change_nothing(self):
         pk = self.contract_a.pk

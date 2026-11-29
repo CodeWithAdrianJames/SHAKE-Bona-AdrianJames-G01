@@ -8,7 +8,7 @@ Update this file whenever the current phase, active feature, or implementation s
 - **Project Development 3 (Loopback REST API `F-11`, Hardening & SDD Polish):** Complete — `F-01`, `F-04`, `F-09`, `F-11`, the validation/error-page/security hardening pass, and the dedicated PD3 verification suite are merged into `develop`. Final documentation (traceability matrix, README test instructions) is on `fix/pd3-docs-and-report`.
 - **UI Polish (offline Tabler theme + official SHAKE "Settle" brand identity, hover-expand rail, restructured layouts):** Implemented on `ui/tabler-brand-theme` (templates, static assets, and context docs only; no routes, views, forms, models, or business rules changed).
 - **UI Refinement (audit-driven consistency pass on the Tabler foundation):** Complete on `ui/tabler-refinement` (branched from `develop`; seven batches B1–B7, one commit each); not yet merged into `develop`.
-- **UI Mockup Redesign (finalized reference screens `ui/screens/01`–`19`):** Complete on `ui/mockup-redesign` (branched from `develop` at `102f045`; `main` stays at `8ec7382`); eight batches B1–B8, one commit each, plus the `.gitignore` entry for `ui/screens/`. Not yet merged into `develop`.
+- **UI Mockup Redesign (finalized reference screens `ui/screens/01`–`19`):** Complete on `ui/mockup-redesign` (branched from `develop` at `102f045`; `main` stays at `8ec7382`); batches B1–B9, one commit each, plus the `.gitignore` entries for `ui/screens/` and `.impeccable/`; B9 adds the public landing page at `/`. Not yet merged into `develop`.
 
 ## Current Goal
 
@@ -16,7 +16,7 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## SDD Completion Status
 
-All SDD requirements are implemented and verified by the automated suite (218 tests, 218 passed, 0 skipped on SQLite). Full mapping: [`docs/traceability-matrix.md`](../traceability-matrix.md).
+All SDD requirements are implemented and verified by the automated suite (228 tests, 228 passed, 0 skipped on SQLite). Full mapping: [`docs/traceability-matrix.md`](../traceability-matrix.md).
 
 | Area | Items | Status |
 | --- | --- | --- |
@@ -152,7 +152,7 @@ All SDD requirements are implemented and verified by the automated suite (218 te
     - `package-release` (CD): on pushes to `main` only, after all three CI jobs pass, builds a `git archive` zip + SHA-256 checksum and uploads it as a 30-day workflow artifact.
   - Locally verified with the CI environment values: YAML parses, `makemigrations --check` reports no changes, `check` is clean, `check --deploy` reports warnings only (W004, W008, W009, W012, W016), the privacy scan passes, and 45 SQLite tests run (44 passed, 1 external-fixture skipped). The PostgreSQL job has not been verified locally (psycopg `pq` DLL is blocked on this workstation) and will first be verified on GitHub Actions.
 
-- **UI Mockup Redesign on `ui/mockup-redesign` (branched from `develop` at `102f045`; `main` untouched at `8ec7382`). Presentation layer only: no routes, URL names, form field names, DOM IDs, `data-*` hooks, ARIA targets, models, migrations, or business rules changed; the public landing page (`ui/screens/shake-landing-full.png`) and `/` routing are out of scope. `ui/screens/` is gitignored (`169a6f8`).**
+- **UI Mockup Redesign on `ui/mockup-redesign` (branched from `develop` at `102f045`; `main` untouched at `8ec7382`). Presentation layer only: no routes, URL names, form field names, DOM IDs, `data-*` hooks, ARIA targets, models, migrations, or business rules changed; the public landing page (`ui/screens/shake-landing-full.png`) and `/` routing were out of scope for B1–B8 and are added in B9. `ui/screens/` is gitignored (`169a6f8`).**
   - **B1 — Tokens and component layer (`4298415`):** replaced the "Settle" palette with tokens sampled from the reference screens (ink scale, teal action, mint glow surfaces, coral danger, amber review) in the `:root` block of `shake-theme.css`; text greys that fell below 4.5 : 1 were darkened along their hue (`--shake-muted` `#5B6A74`, `--shake-faint` `#66747E`, rail labels `#4F6670`); Manrope 600 bundled locally and Inter retired (Manrope 500–800 + JetBrains Mono only); cards, pills, chips, tables, buttons, forms, alerts, and page components restyled on the tokens; the mark's light tone becomes teal waves + mint row; `shake-mark-hull.svg` removed.
   - **B2 — Shell (`989967d`):** mint sidebar pinned open at 240px by default (unpinned: 72px rail with a 248px hover/focus overlay and scrim; drawer below 992px), breadcrumbs moved to the top row via `{% block breadcrumb %}` next to the greeting, role and avatar; two-sided footer; alerts split into title + detail with an on-page field-error count (`dashboard/templatetags/shake_ui.py`, presentation only); "Optional" tags replace required asterisks; password show/hide toggle; status pills in sentence case; 403/404/500 restyled.
   - **B3 — Guest pages (`378ce68`):** split mint brand panel + form column for sign-in and registration; register sections in one card with a full-width password rules box (same `_helptext` id).
@@ -161,12 +161,14 @@ All SDD requirements are implemented and verified by the automated suite (218 te
   - **B6 — Upload and forms (`0b5975d`):** sectioned upload card with an enhanced dropzone (native input stays visible without JS) and numbered steps; rate, contract, carrier, profile-edit, and password forms in a centred narrow column with divided fieldsets and a sunken action footer; `shake-input-mono` widget class for contract numbers and template versions.
   - **B7 — Profile, tokens, carriers (`4b09619`):** teal identity card, three-column details, Local API Tokens with an inline generate row and edge-to-edge table; carrier registry restyle.
   - **B8 — Docs:** `ui-context.md` rewritten for the new design system; `code-standards.md` and `architecture-context.md` updated (tokens-only colors, no `style=` attributes, breadcrumb/messages blocks, mono input classes, rail behaviour).
-  - Verified after every batch: 218 tests OK on SQLite (`DATABASE_URL=""`; no test assertion changed); pages rendered in headless Chrome at 1440 / 768 / 390 px against a throwaway seeded SQLite database (never the project `db.sqlite3`): no horizontal overflow; error states for register, rate, contract metadata, upload, and password checked; lane filtering re-labels lanes correctly; no `style=""`, `on*=` handlers, inline scripts, or external URLs in templates; no raw colors outside `:root`.
+  - **B9 — Public landing page:** `/` (URL name `dashboard`, still `LOGIN_REDIRECT_URL`) is now `LandingView`: signed-out visitors get `templates/dashboard/landing.html` (built from `ui/screens/shake-landing-full.png`: top bar, hero with a generated dot-matrix contract SVG, decorative product preview, How it works, Features, Export formats, Security band, closing CTA, footer); signed-in users are redirected to `encoder_dashboard` / `admin_dashboard` as before. `/dashboard/` (`dashboard_root`) keeps the login-required redirect. New CSS section 16 (`.shake-lp-*`, `.shake-art-*`), tokens `--shake-mint-bright`, `--shake-on-teal-soft`, `--shake-on-teal-glass`, `--shake-shadow-shot`, and chips `-verified` / `-review`; partials `landing_document_art.html` and `landing_step_glyph.html`. Every CTA is a `{% url %}` link to `login` / `register` or an in-page anchor; no `style=`, `on*=`, inline scripts, or external URLs. Tests: the three assertions that expected `/` to redirect anonymous visitors now target `/dashboard/` or assert the landing page; `LandingPageTests` (8) plus one new test each in `accounts/tests.py` and the PD3 guard suite (218 → 228) cover the landing render, auth links, anchor targets, no dead/external links, offline/no-inline rules, and both role redirects.
+  - B9 verified: 228 tests OK on SQLite (`DATABASE_URL=""`); landing rendered in headless Chrome at 1440 / 768 / 390px: no horizontal overflow, no external requests, no console errors, Manrope and JetBrains Mono loaded locally; text on the teal band checked at ≥ 4.6 : 1 (large accent ≥ 3.5 : 1).
+  - Verified after every batch B1–B8: 218 tests OK on SQLite (`DATABASE_URL=""`; no test assertion changed); pages rendered in headless Chrome at 1440 / 768 / 390 px against a throwaway seeded SQLite database (never the project `db.sqlite3`): no horizontal overflow; error states for register, rate, contract metadata, upload, and password checked; lane filtering re-labels lanes correctly; no `style=""`, `on*=` handlers, inline scripts, or external URLs in templates; no raw colors outside `:root`.
 
 ## In Progress
 
 - UI Refinement on `ui/tabler-refinement`: B1–B7 complete (seven commits). Next: open a PR from `ui/tabler-refinement` into `develop`; `main` stays at the PD3 submission until a later release.
-- UI Mockup Redesign on `ui/mockup-redesign`: B1–B8 complete. Next: review, then open a PR from `ui/mockup-redesign` into `develop`.
+- UI Mockup Redesign on `ui/mockup-redesign`: B1–B9 complete (B9: public landing page). PR into `develop` opened for review; not merged.
 
 ## Next Up
 
@@ -211,6 +213,6 @@ All SDD requirements are implemented and verified by the automated suite (218 te
 - Repository: `https://github.com/CodeWithAdrianJames/SHAKE-Bona-AdrianJames-G01.git`
 - Local test runner command (SQLite): `$env:DATABASE_URL=" "; .\.venv\Scripts\python.exe manage.py test -v 2`
 - Local test runner command (PostgreSQL): `python manage.py test` (add `--keepdb -v 2` to reuse the test database)
-- Traceability: `docs/traceability-matrix.md` maps `F-01`–`F-11`, `BR-01`–`BR-13`, and PD3 hardening to code and the 218 tests.
+- Traceability: `docs/traceability-matrix.md` maps `F-01`–`F-11`, `BR-01`–`BR-13`, and PD3 hardening to code and the tests (218 at PD3; 228 after the B9 landing tests).
 - CI/CD: `.github/workflows/ci-cd.yml` runs SQLite tests, PostgreSQL tests, and the offline privacy/deploy audit on every push/PR; release bundles are packaged only on pushes to `main`.
 - Always follow GitFlow (`feature/*` -> `develop` -> `main` via PR; never commit directly to `main`; keep feature branches undeleted; omit AI agent names/trailers from commit messages).

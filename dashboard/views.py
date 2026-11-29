@@ -138,9 +138,26 @@ def build_segments(parts):
     return segments
 
 
+class LandingView(TemplateView):
+    """
+    Public entry point (`/`).
+    Unauthenticated visitors get the SHAKE landing page (sign-in and registration
+    links plus in-page product sections); authenticated users are redirected
+    straight to their role-specific dashboard, so the URL name `dashboard` keeps
+    working as LOGIN_REDIRECT_URL.
+    """
+
+    template_name = "dashboard/landing.html"
+
+    def get(self, request, *args, **kwargs):
+        if request.user.is_authenticated:
+            return redirect(get_role_dashboard_url(request.user))
+        return super().get(request, *args, **kwargs)
+
+
 class DashboardRedirectView(LoginRequiredMixin, RedirectView):
     """
-    Root workspace entry point (`/`).
+    Workspace entry point (`/dashboard/`).
     Redirects unauthenticated visitors to `/accounts/login/` and routes
     authenticated users to their role-specific SHAKE dashboard.
     """
