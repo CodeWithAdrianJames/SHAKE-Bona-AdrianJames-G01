@@ -13,6 +13,7 @@
  *   6. Upload dropzone: drag-and-drop, selected-file cards, and the downward step highlight.
  *   7. Read-only values marked [data-shake-select-on-focus] select their text on focus (one-time API token).
  *   8. Password fields get a show / hide toggle (the field keeps its name, id and attributes).
+ *   9. Scroll reveal: [data-shake-reveal] blocks get .is-visible as they enter the viewport.
  */
 (function () {
     "use strict";
@@ -436,6 +437,26 @@
         });
     }
 
+    // ------------------------------------------------------------------
+    // 9. Scroll reveal. Blocks are visible by default; the hidden state in shake-theme.css needs
+    //    html.shake-reveal-armed, which is set only when IntersectionObserver exists and the
+    //    visitor has not asked for reduced motion. Each block reveals once, then is left alone.
+    // ------------------------------------------------------------------
+    function initReveal() {
+        var blocks = document.querySelectorAll("[data-shake-reveal]");
+        if (!blocks.length || !("IntersectionObserver" in window)) { return; }
+        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) { return; }
+        var observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (!entry.isIntersecting) { return; }
+                entry.target.classList.add("is-visible");
+                observer.unobserve(entry.target);
+            });
+        }, { rootMargin: "0px 0px -8% 0px" });
+        Array.prototype.forEach.call(blocks, function (block) { observer.observe(block); });
+        root.classList.add("shake-reveal-armed");
+    }
+
     onReady(function () {
         initRail();
         initCopy();
@@ -444,5 +465,6 @@
         initLedger();
         initUpload();
         initPasswordToggles();
+        initReveal();
     });
 })();

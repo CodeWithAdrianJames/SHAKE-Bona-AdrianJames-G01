@@ -135,6 +135,8 @@
     --shake-shadow-raised: 0 1px 2px rgba(var(--shake-ink-rgb), 0.05), 0 6px 16px -8px rgba(var(--shake-ink-rgb), 0.14);
     --shake-shadow-menu: 0 10px 28px -8px rgba(var(--shake-ink-rgb), 0.18);
     --shake-shadow-primary: 0 6px 14px -6px rgba(var(--shake-teal-rgb), 0.55);
+    --shake-shadow-primary-lift: 0 10px 20px -8px rgba(var(--shake-teal-rgb), 0.6);
+    --shake-shadow-lift: 0 2px 4px rgba(var(--shake-ink-rgb), 0.04), 0 16px 30px -16px rgba(var(--shake-ink-rgb), 0.2);
     --shake-shadow-cta: 0 14px 30px -16px rgba(var(--shake-teal-rgb), 0.7);
     --shake-shadow-overlay: 16px 0 40px -12px rgba(var(--shake-ink-rgb), 0.22);
     --shake-scrim: rgba(var(--shake-ink-rgb), 0.14);
@@ -178,6 +180,8 @@
     --shake-rail-overlay: 248px;
     --shake-ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
     --shake-rail-duration: 220ms;
+    --shake-duration-micro: 180ms;   /* hover / focus lifts */
+    --shake-duration-enter: 560ms;   /* scroll reveals */
 
     /* --- Tabler token overrides --- */
     --tblr-font-sans-serif: var(--shake-font-ui);
@@ -2201,8 +2205,9 @@ html:has(.shake-landing) { scroll-behavior: smooth; }
 }
 .shake-lp-proof li { display: inline-flex; align-items: center; gap: 0.5rem; }
 .shake-lp-proof .ti { font-size: 1rem; color: var(--shake-teal); }
-.shake-lp-hero-art { display: flex; justify-content: center; }
-.shake-lp-art { display: block; width: 100%; max-width: 20rem; height: auto; }
+.shake-lp-hero-art { display: flex; justify-content: center; overflow: visible; }
+/* overflow: visible lets the column sweep (section 18) start left of the SVG box without clipping. */
+.shake-lp-art { display: block; width: 100%; max-width: 20rem; height: auto; overflow: visible; }
 @media (min-width: 768px) { .shake-lp-art { max-width: 26rem; } }
 @media (min-width: 992px) {
     .shake-lp-hero { padding: 4.5rem 0 2.5rem; }
@@ -2692,3 +2697,135 @@ html:has(.shake-landing) { scroll-behavior: smooth; }
     .shake-has-rail .page-wrapper::after { transition: none !important; animation: none !important; }
     html:has(.shake-landing) { scroll-behavior: auto; }
 }
+
+/* ==========================================================================
+   18. Motion: hero dot sweep, scroll reveals, micro-interactions.
+   Everything that moves is inside (prefers-reduced-motion: no-preference) and animates only
+   opacity and transform. Animations use `backwards` fill, so once they finish each element is back
+   on its own resting style and hover transforms still apply.
+   On load the hero sweeps in from the left. The dot matrix's twelve column bands (.shake-dot-col-1
+   -> 12, left to right by cx) slide in from translateX(-64px) scale(0.72), 440 ms each, 95 ms apart
+   from 0.05 s, settled by ~1.54 s. Alongside, the hero copy (H1, lede, Get started, proof row) glides
+   in from translateX(-22px) (the 20px phone gutter below 768px), 460 ms each, at 0.08 / 0.22 /
+   0.36 / 0.50 s.
+   The top bar and the product preview are static from first paint.
+   Below the fold, [data-shake-reveal] blocks fade up once as they enter the viewport. The hidden
+   state needs html.shake-reveal-armed, which shake-ui.js sets only when IntersectionObserver
+   exists and motion is allowed, so without the script every block is simply visible.
+   ========================================================================== */
+
+/* Hover / focus layers: the raised shadow and teal border live on a pseudo-element whose opacity
+   changes, so the shift is compositor-only. Without motion they swap instantly. */
+.shake-lp-card { position: relative; }
+.shake-lp-card::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border: 1px solid var(--shake-teal-line);
+    border-radius: inherit;
+    box-shadow: var(--shake-shadow-lift);
+    pointer-events: none;
+    opacity: 0;
+}
+.shake-lp-card:hover::after,
+.shake-lp-card:focus-within::after { opacity: 1; }
+
+.shake-landing .btn { position: relative; }
+.shake-landing .btn::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    box-shadow: var(--shake-shadow-raised);
+    pointer-events: none;
+    opacity: 0;
+}
+.shake-landing .btn-primary::after { box-shadow: var(--shake-shadow-primary-lift); }
+.shake-landing .btn:hover::after,
+.shake-landing .btn:focus-visible::after { opacity: 1; }
+
+@media (prefers-reduced-motion: no-preference) {
+    /* --- Micro-interactions (180ms): landing buttons, feature / export cards, sidebar links --- */
+    .shake-landing .btn,
+    .shake-lp-card { transition: transform var(--shake-duration-micro) var(--shake-ease-settle); }
+    .shake-landing .btn::after,
+    .shake-lp-card::after { transition: opacity var(--shake-duration-micro) var(--shake-ease-settle); }
+    .shake-landing .btn:hover,
+    .shake-landing .btn:focus-visible,
+    .shake-lp-card:hover,
+    .shake-lp-card:focus-within { transform: translateY(-1px); }
+    .shake-landing .btn:active { transform: translateY(0); }
+
+    /* Sidebar links keep their existing color / background / margin transitions and add the lift. */
+    .shake-rail-link {
+        transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease,
+                    margin var(--shake-rail-duration) var(--shake-ease-settle),
+                    transform var(--shake-duration-micro) var(--shake-ease-settle);
+    }
+    .shake-rail-link:hover,
+    .shake-rail-link:focus-visible { transform: translateY(-1px); }
+
+    /* --- Hero dot matrix: twelve column bands sweep in from left to right (delay 50 + 95n ms,
+       440 ms each, so the last band settles at ~1.54 s). The SVG has overflow: visible, so bands
+       entering from 64px to the left are never clipped. --- */
+    .shake-lp-art [class^="shake-dot-col-"] {
+        transform-box: fill-box;
+        transform-origin: 50% 50%;
+        animation: shake-lp-sweep 440ms var(--shake-ease-settle) backwards;
+    }
+    .shake-lp-art .shake-dot-col-1  { animation-delay: 50ms; }
+    .shake-lp-art .shake-dot-col-2  { animation-delay: 145ms; }
+    .shake-lp-art .shake-dot-col-3  { animation-delay: 240ms; }
+    .shake-lp-art .shake-dot-col-4  { animation-delay: 335ms; }
+    .shake-lp-art .shake-dot-col-5  { animation-delay: 430ms; }
+    .shake-lp-art .shake-dot-col-6  { animation-delay: 525ms; }
+    .shake-lp-art .shake-dot-col-7  { animation-delay: 620ms; }
+    .shake-lp-art .shake-dot-col-8  { animation-delay: 715ms; }
+    .shake-lp-art .shake-dot-col-9  { animation-delay: 810ms; }
+    .shake-lp-art .shake-dot-col-10 { animation-delay: 905ms; }
+    .shake-lp-art .shake-dot-col-11 { animation-delay: 1000ms; }
+    .shake-lp-art .shake-dot-col-12 { animation-delay: 1095ms; }
+
+    /* --- Hero copy glides in from the left alongside the forming document (top bar stays static).
+       The start offset never exceeds the page gutter, so no glyph crosses the viewport edge:
+       22px from 768px up (2rem gutter), 1.25rem below (the phone gutter). --- */
+    .shake-lp-hero-copy { --shake-glide-x: -22px; }
+    .shake-lp-display,
+    .shake-lp-lede,
+    .shake-lp-hero-cta,
+    .shake-lp-proof { animation: shake-lp-glide 460ms var(--shake-ease-settle) backwards; }
+    .shake-lp-display  { animation-delay: 80ms; }
+    .shake-lp-lede     { animation-delay: 220ms; }
+    .shake-lp-hero-cta { animation-delay: 360ms; }
+    .shake-lp-proof    { animation-delay: 500ms; }
+}
+@media (prefers-reduced-motion: no-preference) and (max-width: 767.98px) {
+    .shake-lp-hero-copy { --shake-glide-x: -1.25rem; }
+}
+
+/* --- Scroll reveal (screen only, so print never inherits a hidden block) --- */
+@media screen and (prefers-reduced-motion: no-preference) {
+    .shake-reveal-armed [data-shake-reveal]:not(.is-visible) { opacity: 0; }
+    .shake-reveal-armed [data-shake-reveal].is-visible { animation: shake-lp-reveal var(--shake-duration-enter) var(--shake-ease-settle) backwards; }
+}
+/* Cards that share a row arrive left to right; stacked cards reveal one by one as they scroll in. */
+@media screen and (prefers-reduced-motion: no-preference) and (min-width: 768px) and (max-width: 991.98px) {
+    .shake-reveal-armed .shake-lp-grid > [data-shake-reveal]:nth-child(2n).is-visible { animation-delay: 90ms; }
+}
+@media screen and (prefers-reduced-motion: no-preference) and (min-width: 992px) {
+    .shake-reveal-armed .shake-lp-grid > [data-shake-reveal]:nth-child(3n+2).is-visible,
+    .shake-reveal-armed .shake-lp-steps > [data-shake-reveal]:nth-child(2).is-visible { animation-delay: 90ms; }
+    .shake-reveal-armed .shake-lp-grid > [data-shake-reveal]:nth-child(3n).is-visible,
+    .shake-reveal-armed .shake-lp-steps > [data-shake-reveal]:nth-child(3).is-visible { animation-delay: 180ms; }
+}
+
+@keyframes shake-lp-sweep {
+    from { opacity: 0; transform: translateX(-64px) scale(0.72); }
+    to   { opacity: 1; transform: translateX(0) scale(1); }
+}
+@keyframes shake-lp-glide {
+    from { opacity: 0; transform: translateX(var(--shake-glide-x, -22px)); }
+    to   { opacity: 1; transform: translateX(0); }
+}
+/* The reveal ends on the element's own resting style (no `to` step). */
+@keyframes shake-lp-reveal { from { opacity: 0; transform: translateY(16px); } }
