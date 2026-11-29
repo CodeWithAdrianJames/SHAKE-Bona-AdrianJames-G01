@@ -876,7 +876,7 @@ html.shake-drawer-open { overflow: hidden; }
 }
 .shake-currency { font-family: var(--shake-font-ui); font-weight: 500; font-size: var(--shake-text-xs); color: var(--shake-faint); margin-right: 0.375rem; }
 .shake-secondary { font-size: var(--shake-text-sm); color: var(--shake-muted); line-height: 1.25rem; }
-.shake-faint { color: var(--shake-faint); }
+.shake-faint, .table > tbody > tr > td.shake-faint { color: var(--shake-faint); }
 .shake-cell-title { display: block; font-weight: 600; color: var(--shake-ink); }
 .shake-cell-sub { display: flex; align-items: center; gap: 0.3rem; font-size: var(--shake-text-sm); color: var(--shake-muted); }
 .shake-cell-sub .ti { color: var(--shake-icon); font-size: 0.875rem; }
@@ -1930,6 +1930,52 @@ tr:hover .shake-lane .shake-copy,
 /* Stacked fields with a divider after the first (password change) */
 .shake-field-stack-item + .shake-field-stack-item { margin-top: 1.25rem; }
 .shake-field-stack-item:first-child { padding-bottom: 1.25rem; border-bottom: 1px solid var(--shake-line); }
+
+/* ==========================================================================
+   14d. Profile: teal identity card, detail grids, API tokens
+   ========================================================================== */
+
+.shake-profile-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 25rem) minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: start;
+    margin-bottom: 1.25rem;
+}
+@media (max-width: 991.98px) { .shake-profile-grid { grid-template-columns: 1fr; } }
+.shake-profile-grid > .card { margin: 0; }
+.shake-identity { display: flex; flex-direction: column; min-height: 23.75rem; }
+.shake-identity-main { display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; padding: 1.75rem var(--shake-pad-x) 1.5rem; }
+.shake-identity .shake-avatar-xl { margin-bottom: 1.25rem; }
+.shake-identity-avatar { background: var(--shake-on-teal-fill); color: var(--shake-on-teal); font-size: 1.375rem; }
+.shake-identity-name { margin: 0; font-size: var(--shake-text-xl); line-height: 1.75rem; font-weight: 700; color: var(--shake-on-teal); }
+.shake-identity-sub { margin: 0 0 0.75rem; font-size: var(--shake-text-md); color: var(--shake-on-teal-muted); }
+.shake-identity-sub .font-mono-data { font-size: inherit; color: var(--shake-on-teal-muted); }
+.shake-identity-foot {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin: auto 0 0;
+    padding: 1.25rem var(--shake-pad-x) 1.5rem;
+    border-top: 1px solid var(--shake-on-teal-line);
+}
+.shake-identity-foot dt { font-size: var(--shake-text-2xs); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--shake-on-teal-subtle); }
+.shake-identity-foot dd { margin: 0.25rem 0 0; font-size: var(--shake-text-base); font-weight: 600; color: var(--shake-on-teal); }
+.shake-detail-block + .shake-detail-block { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--shake-line); }
+.shake-detail-block .shake-form-block-title { float: none; margin-bottom: 1.25rem; }
+.shake-detail-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+@media (max-width: 767.98px) { .shake-detail-grid { grid-template-columns: 1fr; } }
+.shake-detail-grid .shake-meta-key { margin-bottom: 0.5rem; }
+.shake-detail-grid .shake-field-value { font-weight: 500; font-size: var(--shake-text-base); }
+.shake-detail-grid .font-mono-data.shake-field-value { font-size: var(--shake-text-md); font-weight: 600; }
+.shake-token-form { max-width: none; }
+.shake-inline-field { display: flex; gap: 0.625rem; }
+.shake-inline-field .form-control { flex: 1 1 auto; min-width: 0; }
+.shake-inline-field .btn { flex-shrink: 0; }
+@media (max-width: 575.98px) { .shake-inline-field { flex-direction: column; } }
+#api-tokens > .card-body { border-bottom: 0; }
+#api-tokens > .card-body + .table-responsive thead th { border-top: 1px solid var(--shake-line); }
+.shake-card-section { border-top: 1px solid var(--shake-line); }
 
 /* ==========================================================================
    15. Guest pages (sign in, register): mint brand panel | form column

@@ -18,17 +18,17 @@
     </div>
     <div class="shake-page-head-actions">
         <a href="{% url 'carrier_create' %}" class="btn btn-primary">
-            <i class="ti ti-circle-plus"></i>Add carrier profile
+            <i class="ti ti-plus" aria-hidden="true"></i>Add carrier profile
         </a>
     </div>
 </div>
 {% include "includes/messages.html" %}
 
 <section class="card" data-shake-ledger aria-labelledby="carriers-heading">
-    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div class="card-header shake-card-header-flush d-flex flex-wrap justify-content-between align-items-center gap-2">
         <div>
             <h2 class="mb-0" id="carriers-heading">Registered carrier profiles</h2>
-            <p class="shake-card-sub">Showing <strong class="shake-num" data-shake-visible-count>{{ carriers|length }}</strong> of <span class="shake-num">{{ carriers|length }}</span> profile{{ carriers|length|pluralize }}</p>
+            <p class="shake-card-sub shake-count">Showing <strong class="shake-num" data-shake-visible-count>{{ carriers|length }}</strong> of <span class="shake-num">{{ carriers|length }}</span> profile{{ carriers|length|pluralize }}</p>
         </div>
     </div>
     {% if carriers %}
@@ -44,8 +44,8 @@
             <option value="active">Active</option>
             <option value="inactive">Inactive</option>
         </select>
-        <button type="button" class="btn btn-quiet" data-shake-filter-reset hidden>
-            <i class="ti ti-x"></i>Clear filters
+        <button type="button" class="btn btn-link-teal" data-shake-filter-reset hidden>
+            <i class="ti ti-refresh" aria-hidden="true"></i>Reset
         </button>
     </div>
     <div class="table-responsive">
@@ -66,9 +66,9 @@
                     data-status="{% if carrier.is_active %}active{% else %}inactive{% endif %}"
                     data-search="{{ carrier.carrier_code|lower }} {{ carrier.carrier_name|lower }} {{ carrier.template_version|lower }}">
                     <td><span class="shake-chip shake-chip-carrier">{{ carrier.carrier_code }}</span></td>
-                    <td class="fw-semibold">{{ carrier.carrier_name }}</td>
-                    <td><code>{{ carrier.template_version }}</code></td>
-                    <td class="text-end shake-num">{{ carrier.contract_count }}</td>
+                    <td>{{ carrier.carrier_name }}</td>
+                    <td><span class="shake-chip shake-chip-muted">{{ carrier.template_version }}</span></td>
+                    <td class="text-end shake-num{% if carrier.contract_count %} shake-strong-num{% else %} shake-faint{% endif %}">{{ carrier.contract_count }}</td>
                     <td>
                         {% if carrier.is_active %}
                             <span class="shake-pill shake-pill-verified">Active</span>
@@ -77,27 +77,29 @@
                         {% endif %}
                     </td>
                     <td class="text-end text-nowrap">
-                        <a href="{% url 'carrier_edit' carrier.pk %}" class="btn btn-sm btn-outline-primary" aria-label="Edit carrier {{ carrier.carrier_code }}">
-                            <i class="ti ti-pencil"></i>Edit
+                        <span class="shake-row-actions">
+                        <a href="{% url 'carrier_edit' carrier.pk %}" class="btn btn-sm btn-outline-secondary" aria-label="Edit carrier {{ carrier.carrier_code }}">
+                            <i class="ti ti-pencil" aria-hidden="true"></i>Edit
                         </a>
                         <form method="post" action="{% url 'carrier_toggle' carrier.pk %}" class="d-inline m-0">
                             {% csrf_token %}
                             {% if carrier.is_active %}
                                 <button type="submit" class="btn btn-sm btn-outline-secondary" aria-label="Deactivate carrier {{ carrier.carrier_code }}">
-                                    <i class="ti ti-player-pause"></i>Deactivate
+                                    <i class="ti ti-circle-pause" aria-hidden="true"></i>Deactivate
                                 </button>
                             {% else %}
                                 <button type="submit" class="btn btn-sm btn-outline-verified" aria-label="Activate carrier {{ carrier.carrier_code }}">
-                                    <i class="ti ti-player-play"></i>Activate
+                                    <i class="ti ti-player-play" aria-hidden="true"></i>Activate
                                 </button>
                             {% endif %}
                         </form>
+                        </span>
                     </td>
                 </tr>
                 {% endfor %}
                 <tr class="shake-no-match" data-shake-no-match hidden>
                     <td colspan="6">
-                        {% include "partials/empty_state.html" with title="No carriers match these filters" message="Try another code or name, or clear the filters." %}
+                        {% include "partials/empty_state.html" with icon="ti-zoom-cancel" title="No carriers match these filters" message="Try another code or name, or clear the filters." %}
                     </td>
                 </tr>
             </tbody>
