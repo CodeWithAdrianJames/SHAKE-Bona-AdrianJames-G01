@@ -181,6 +181,7 @@
     --shake-ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
     --shake-rail-duration: 220ms;
     --shake-duration-micro: 180ms;   /* hover / focus lifts */
+    --shake-duration-enter: 560ms;   /* landing entrance and scroll reveals */
 
     /* --- Tabler token overrides --- */
     --tblr-font-sans-serif: var(--shake-font-ui);
@@ -2697,9 +2698,17 @@ html:has(.shake-landing) { scroll-behavior: smooth; }
 }
 
 /* ==========================================================================
-   18. Motion: micro-interactions.
+   18. Motion: landing entrance choreography and micro-interactions.
    Everything that moves is inside (prefers-reduced-motion: no-preference) and animates only
-   opacity and transform.
+   opacity and transform. Entrance keyframes omit their `to` step and use `backwards` fill, so each
+   element ends on its own resting style and hover transforms still apply afterwards.
+   Timeline (landing, from first paint):
+     0.05-1.15 s        hero document assembles, clusters .shake-node-g1 -> g8 (scale 0.55 -> 1)
+     0 ms               lockup fades in
+     80-320 ms          section links, left to right, 80 ms apart (992px+)
+     320 ms             Sign in + Create account
+     550 / 700 / 850 ms H1, lede, Get started (rise 14px -> 0)
+     1000 ms            proof items and the product preview
    ========================================================================== */
 
 /* Hover / focus layers: the raised shadow and teal border live on a pseudo-element whose opacity
@@ -2752,4 +2761,49 @@ html:has(.shake-landing) { scroll-behavior: smooth; }
     }
     .shake-rail-link:hover,
     .shake-rail-link:focus-visible { transform: translateY(-1px); }
+
+    /* --- Hero document: eight clusters assemble into the resting illustration --- */
+    .shake-lp-art .shake-node-g1, .shake-lp-art .shake-node-g2, .shake-lp-art .shake-node-g3,
+    .shake-lp-art .shake-node-g4, .shake-lp-art .shake-node-g5, .shake-lp-art .shake-node-g6,
+    .shake-lp-art .shake-node-g7, .shake-lp-art .shake-node-g8 {
+        transform-box: fill-box;
+        transform-origin: 50% 50%;
+        animation: shake-lp-assemble 500ms var(--shake-ease-settle) backwards;
+    }
+    .shake-lp-art .shake-node-g1 { animation-delay: 50ms; }
+    .shake-lp-art .shake-node-g2 { animation-delay: 135ms; }
+    .shake-lp-art .shake-node-g3 { animation-delay: 220ms; }
+    .shake-lp-art .shake-node-g4 { animation-delay: 310ms; }
+    .shake-lp-art .shake-node-g5 { animation-delay: 395ms; }
+    .shake-lp-art .shake-node-g6 { animation-delay: 480ms; }
+    .shake-lp-art .shake-node-g7 { animation-delay: 565ms; }
+    .shake-lp-art .shake-node-g8 { animation-delay: 650ms; }
+
+    /* --- Top bar: the lockup only fades (the mark's strokes never move); links and CTAs settle down --- */
+    .shake-lp-nav .shake-lockup { animation: shake-lp-fade var(--shake-duration-enter) var(--shake-ease-settle) backwards; }
+    .shake-lp-nav-links a,
+    .shake-lp-nav-actions { animation: shake-lp-drop var(--shake-duration-enter) var(--shake-ease-settle) backwards; }
+    .shake-lp-nav-links a:nth-child(1) { animation-delay: 80ms; }
+    .shake-lp-nav-links a:nth-child(2) { animation-delay: 160ms; }
+    .shake-lp-nav-links a:nth-child(3) { animation-delay: 240ms; }
+    .shake-lp-nav-links a:nth-child(4) { animation-delay: 320ms; }
+    .shake-lp-nav-actions { animation-delay: 320ms; }
+
+    /* --- Hero copy cascade --- */
+    .shake-lp-display,
+    .shake-lp-lede,
+    .shake-lp-hero-cta,
+    .shake-lp-proof,
+    .shake-lp-shot { animation: shake-lp-rise var(--shake-duration-enter) var(--shake-ease-settle) backwards; }
+    .shake-lp-display { animation-delay: 550ms; }
+    .shake-lp-lede { animation-delay: 700ms; }
+    .shake-lp-hero-cta { animation-delay: 850ms; }
+    .shake-lp-proof,
+    .shake-lp-shot { animation-delay: 1000ms; }
 }
+
+/* Each keyframe ends on the element's own resting style (no `to` step). */
+@keyframes shake-lp-assemble { from { opacity: 0; transform: scale(0.55); } }
+@keyframes shake-lp-fade     { from { opacity: 0; } }
+@keyframes shake-lp-drop     { from { opacity: 0; transform: translateY(-6px); } }
+@keyframes shake-lp-rise     { from { opacity: 0; transform: translateY(14px); } }
