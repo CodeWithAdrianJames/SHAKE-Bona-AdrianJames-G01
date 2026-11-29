@@ -2,19 +2,21 @@
 
 {% block title %}SHAKE — Workspace{% endblock %}
 
+{% block breadcrumb %}
+    <li class="breadcrumb-item">Workspace</li>
+    <li class="breadcrumb-item active" aria-current="page">Home</li>
+{% endblock %}
+
+{% block messages %}{% endblock %}
+
 {% block content %}
 <div class="shake-page-head">
     <div class="shake-page-head-main">
-        <nav aria-label="breadcrumb">
-            <ol class="breadcrumb">
-                <li class="breadcrumb-item">Workspace</li>
-                <li class="breadcrumb-item active" aria-current="page">Home</li>
-            </ol>
-        </nav>
         <h1>Welcome, {{ user.full_name_or_username }}! <span class="badge {% if user.role == 'ADMIN' %}badge-role-admin{% else %}badge-role-encoder{% endif %}">{{ user.get_role_display }}</span></h1>
         <p class="shake-page-head-sub">Authenticated SHAKE session active &mdash; role-specific dashboards and strict URL access control will be connected in Stage 3.</p>
     </div>
 </div>
+{% include "includes/messages.html" %}
 
 <div class="row g-3">
     <div class="col-12 col-sm-6 col-lg-3">

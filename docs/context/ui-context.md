@@ -1,152 +1,151 @@
 # UI Context
 
-## Theme — "Settle": Deep water, clear data
+## Theme — light mint workspace, teal action, ink data
 
-SHAKE uses its official **"Settle"** brand identity on top of **Tabler 1.7.5** (Bootstrap 5), bundled offline under `static/vendor/tabler/` and themed by `static/css/shake-theme.css` (loaded right after `tabler.min.css` and `tabler-icons.min.css` in `templates/base.html`). A cool, deep core for trust sits on a warm paper ground that nods to the contracts themselves. Sea Glass is used for one thing only: data that has been extracted and settled.
+SHAKE runs on **Tabler 1.7.5** (Bootstrap 5), bundled offline under `static/vendor/tabler/` and themed by `static/css/shake-theme.css` (loaded right after `tabler.min.css` and `tabler-icons.min.css` in `templates/base.html`). The visual source of truth is the set of finalized reference screens kept locally (untracked) in `ui/screens/` (`01-login.png` … `19-password-errors.png`, plus `shake-landing-full.png` for the public landing page). The theme replaced the earlier "Settle" palette (Deep Hull sidebar, Manifest Paper ground, Inter body text) on `ui/mockup-redesign`.
 
-Brand tokens are CSS custom properties in `shake-theme.css`, which also maps them onto Tabler's `--tblr-*` tokens (`primary`/`info` = Tide, `success` = Verified, `warning` = Needs review, `danger` = Rejected), so Tabler's derived `-lt` / `-subtle` utilities follow the palette. Templates use the brand classes, never inline colors or inline styles.
+The look: a near-white canvas with a soft mint glow at the top, a light mint sidebar, white cards with a hairline border and a faint shadow, teal for every action and for settled data, ink for text and figures, coral only for failures, and amber only for "Needs review".
 
-| Token | Hex | Role | Usage ratio |
+### Tokens
+
+All colors are CSS custom properties in the `:root` block of `shake-theme.css`. **Raw hex or `rgba()` values appear only in that block**; every other rule uses `var(--shake-*)`, and templates never carry inline `style=""` attributes or colors. Tabler's own tokens are mapped onto them (`--tblr-primary` / `info` / `success` = teal, `warning` = review, `danger` = danger text), so Tabler utilities follow the palette.
+
+| Group | Token | Value | Use |
 | --- | --- | --- | --- |
-| `--shake-paper` (Manifest Paper) | `#F6F3EC` | App ground, document viewer backdrop, top bar, table headers | 60% |
-| `--shake-surface` | `#FFFFFF` | Cards, forms, rate tables (sit above the paper) | — |
-| `--shake-deep-hull` (Deep Hull) | `#0E2A3B` | Sidebar, headings, body text, hero stat cards, dark lockups | 30% |
-| `--shake-abyss` (Abyss) | `#091B26` | Sidebar footer, dark KPI callouts | — |
-| `--shake-tide` (Tide) | `#0E7482` | Primary buttons, links, focus rings, selected rows, info states | 8% |
-| `--shake-tide-light` (Tide Light) | `#2FA5B3` | Tide highlight on dark surfaces | — |
-| `--shake-sea-glass` (Sea Glass) | `#7FD8C3` | Settled mark row, dark KPI numbers, active sidebar rail — **dark surfaces only** | 2% |
-| `--shake-slate` (Slate) | `#55666E` | Secondary text | — |
-| `--shake-mist` (Mist) | `#E4E8E6` | 1px borders and dividers | — |
-| `--shake-verified` | `#2F7D4F` | Confirmed / Extracted | semantic |
-| `--shake-review` | `#9A6312` | Needs review (rate confidence below 0.900) only; also the `alert-warning` tint | semantic |
-| `--shake-rejected` | `#B23E37` | Parse error / validation alert | semantic |
+| Ink | `--shake-ink` | `#0E2433` | Headings, KPI figures, mono values, avatar fill |
+| | `--shake-ink-2` | `#1B2E3B` | Body copy, labels, button text |
+| | `--shake-ink-3` | `#3A4C58` | Fieldset legends, section labels, chip text |
+| | `--shake-slate` | `#4F5F6A` | Neutral pill text |
+| | `--shake-nav` | `#3E5561` | Idle sidebar links |
+| | `--shake-muted` | `#5B6A74` | Secondary text: subtitles, captions, table headers, breadcrumb parents |
+| | `--shake-faint` | `#66747E` | Timestamps, placeholders, "Never", zero counts |
+| | `--shake-rail-label` | `#4F6670` | Sidebar group headings |
+| | `--shake-icon` | `#6B7A85` | Idle icons (non-text) |
+| Teal | `--shake-teal` | `#13707C` | Primary buttons, links, meter bars, focus ring, brand waves |
+| | `--shake-teal-deep` | `#0D5A63` | Hover / pressed, active nav, pill and chip text, admin role chip |
+| | `--shake-teal-tint` / `-tint-2` | `#EFF7F6` / `#E3F0EE` | Pills, icon wells, equipment chips, archived banner / destination leg |
+| | `--shake-teal-ring` | `#268B98` | Password-rule ring bullets |
+| | `--shake-mint` | `#5ED3C0` | Offline-engine status dot, the mark's settled row, in-progress pill dot |
+| | `--shake-cta-from` → `--shake-cta-to` | `#198390` → `#106771` | Teal gradient: upload CTA, profile identity card |
+| | `--shake-mint-bright` | `#8DE8DA` | Large accent headline text on the landing security band (≥ 3.5 : 1) |
+| | `--shake-on-teal-soft` | `#D8F0ED` | Body copy on the teal → teal-deep band and step card (≥ 4.6 : 1, also on its glass cards) |
+| Surfaces | `--shake-canvas` | `#FBFCFC` | Page ground (below the glow) |
+| | `--shake-glow-1` / `-2` | `#E2F1EE` / `#C8EBE5` | Canvas glow (top left / top right) |
+| | `--shake-rail-top` → `--shake-rail-bottom` | `#E7F3F1` → `#CBE3E2` | Sidebar and guest brand panel gradient |
+| | `--shake-surface` | `#FFFFFF` | Cards, inputs |
+| | `--shake-sunken` | `#FAFBFB` | Table heads, form footers, meta strip footer row, kbd |
+| | `--shake-neutral-tint` / `-2` | `#F1F4F5` / `#F4F6F7` | Carrier chips, neutral pill / port chips |
+| | `--shake-track` | `#D5DCDF` | Empty meter track, neutral meter segment |
+| Lines | `--shake-line` | `#ECEFF1` | Card borders, dividers |
+| | `--shake-line-soft` | `#F3F5F6` | Table row dividers, segmented control |
+| | `--shake-line-input` | `#DDE3E6` | Inputs and quiet buttons |
+| | `--shake-line-strong` | `#C9D2D6` | Hover border on quiet controls, dropzone |
+| | `--shake-rail-line` | `#D7E9E6` | Sidebar edge and dividers |
+| Danger | `--shake-danger` | `#E8664A` | Failed meter segment, failure icons |
+| | `--shake-danger-text` | `#C24A31` | Failed pill text, field errors, outline danger buttons |
+| | `--shake-danger-strong` / `-body` | `#A33A24` / `#A8594A` | Error alert title / detail |
+| | `--shake-danger-tint` / `-bg` / `-line` | `#FDF1EE` / `#FFF6F3` / `#F5D6CE` | Pill and icon well / alert and invalid dropzone / alert border |
+| | `--shake-invalid` / `-ring` | `#E2826D` / `#FDEFED` | Invalid control border / 3px ring |
+| Review | `--shake-review` | `#9A6400` | "Needs review" text |
+| | `--shake-review-tint` / `-row` / `-bar` | `#FEF5E2` / `#FFFAEE` / `#E2AE3C` | Review pill / review row tint / left bar |
 
-`--shake-tide-deep` (`#0B5E69`) is the pressed/hover shade of Tide.
+Derived tokens: `--shake-*-rgb` channels, `--shake-teal-line` (teal at 0.22), `--shake-on-teal-*` (white and translucent whites on the teal gradient, incl. `-glass` at 0.07 for the landing band cards), `--shake-focus-ring`, `--shake-shadow-card` / `-raised` / `-menu` / `-primary` / `-cta` / `-overlay` / `-shot` (landing product preview), `--shake-scrim` (hover-rail scrim) and `--shake-scrim-drawer`.
 
-### Derived tokens
+**Contrast:** every grey that carries text passes WCAG AA (4.5 : 1) on the surfaces it is used on, including the mint glow. Where the sampled reference grey was lighter (timestamps and breadcrumb parents `#A3AEB5`, placeholders `#98A4AC`, captions `#73828C`), it was darkened along the same hue to `--shake-faint` / `--shake-muted`. Input borders (`#DDE3E6`) follow the reference screens; a focused field gets the teal border and ring, and an invalid field the coral border, ring, icon, and message.
 
-Every rule in `shake-theme.css` outside the token block uses a `--shake-*` variable; raw hex or `rgba()` values live only in `:root`.
+### Shape, spacing, elevation
 
-- **RGB channels:** `--shake-{paper,abyss,slate,tide,tide-light,sea-glass,deep-hull,verified,review,rejected}-rgb`, for `rgba(var(--x-rgb), alpha)`.
-- **Lines and controls on light surfaces:** `--shake-line-input` `#8A9892` (form control boundary, 3.0 : 1 on white per WCAG 1.4.11), `--shake-line-strong` `#CBD3CF` (hover border on quiet controls), `--shake-line-dashed` `#B9C4BF` (dropzone), `--shake-placeholder` `#687880` (4.6 : 1 on white), `--shake-on-tide` (text on Tide fills).
-- **Tints (one alpha set):** `--shake-tide-wash` (0.04, hover), `--shake-tide-tint` (0.08, chips / icon wells / pills), `--shake-tide-line` (0.3), `--shake-tide-line-strong` (0.45); `--shake-{verified,review,rejected}-tint` (0.06) and `-line` (0.35) for pills, alerts, and outline buttons.
-- **Paper on dark surfaces:** `--shake-on-dark-muted` (0.76, secondary copy), `--shake-on-dark-subtle` (0.62, labels and icons; the floor for small text on Deep Hull), `--shake-on-dark-fill` / `-fill-strong` (0.08 / 0.12, hover / active), `--shake-on-dark-line` / `-line-strong` (0.16 / 0.3). Secondary copy on Tide uses full Paper (lower alphas drop below 4.5 : 1).
-- **Focus and elevation:** `--shake-focus-ring` (3px Tide at 0.25), `--shake-shadow-card`, `--shake-shadow-menu`, `--shake-shadow-overlay` (rail), `--shake-scrim` (drawer backdrop).
-- **Validation:** `--tblr-form-invalid-*` and `--tblr-form-valid-*` map to Rejected and Verified, and the in-field invalid cross is redrawn in Rejected, so the border, cross, and message share one red.
+| Context | Value |
+| --- | --- |
+| Cards | 16px radius (`--shake-radius-card`), `--shake-line` hairline, `--shake-shadow-card` |
+| Wells, alerts, dropzone, rules boxes | 12px (`--shake-radius-well`) |
+| Buttons and inputs | 8px (`--shake-radius-control`), 40px control height |
+| Chips | 6px (`--shake-radius-chip`); pills and tags fully rounded |
+| Inline edge | `--shake-pad-x` 1.5rem for every card header, body, toolbar, list and table edge; form fieldsets 1.75rem from 768px |
+| Page gutter | `--tblr-page-padding` 1rem (phones) · 2rem (768px+) · 3rem (1200px+); the content column caps at 82rem |
 
-## Brand Mark ("Settle")
+Primary buttons carry a soft teal glow (`--shake-shadow-primary`); the upload CTA and identity card a deeper one (`--shake-shadow-cta`).
 
-- The mark is three strokes on a **64 × 64** grid, `stroke-width 6`, round caps, strokes 14 units apart (clear space `x = 14`). Read top to bottom: a rough wave (the raw carrier PDF), a calmer wave (extraction in progress), and a flat divided row (field on the left, value on the right).
-- Wordmark: `SHAKE` in Manrope ExtraBold 800, uppercase, `letter-spacing: 0.08em`.
-- Rendered as inline SVG through partials so it inherits the bundled Manrope font and CSS tokens:
-  - `templates/partials/shake_mark.html` — `tone`: `light` (Deep Hull waves + Tide row), `hull` (Paper waves + Sea Glass row), `tide` (all Paper); `crop` trims the clear space.
-  - `templates/partials/shake_lockup.html` — horizontal lockup; `tone` as above, `scale` `sm`/`lg`, optional `href`.
-  - `templates/partials/shake_state.html` — extraction-state glyphs: `raw` (three rough waves, Slate), `shake` (the mark), `structured` (three divided rows, Tide).
-  - `templates/partials/empty_state.html` — empty state built on the `structured` glyph.
-- Standalone files in `static/img/`: `shake-mark.svg` (on light), `shake-mark-hull.svg` (on Deep Hull), `shake-mark-tide.svg` (reversed on Tide), `favicon.svg` (Deep Hull rounded square; middle stroke dropped and the rest thickened to 9 units per the <= 32 px rule), `shake-state-raw.svg`, `shake-state-structured.svg`.
-- Rules: never put Sea Glass on a light surface; never add symbols (anchors, ships, padlocks, sparkles, AI stars); never drop the settled row; never rotate, stretch, or animate the strokes upward (data always settles downward).
-- `404.html` and `500.html` embed the light-surface mark as inline SVG because they cannot load static files.
+## Brand Mark
+
+- Three strokes on a **64 × 64** grid, `stroke-width 6`, round caps, 14 units apart: a rough wave (the raw carrier PDF), a calmer wave (extraction), and a flat divided row (field | value). On light surfaces the waves are **teal** and the settled row **mint**; on the teal gradient everything is white.
+- Wordmark: `SHAKE` in Manrope ExtraBold 800, uppercase, `letter-spacing: 0.16em`.
+- Inline SVG partials (they inherit tokens and fonts): `partials/shake_mark.html` (`tone` light | tide; `hull` is an alias of light kept for old call sites; `crop` trims clear space), `partials/shake_lockup.html` (`tone`, `scale` sm/lg, optional `href`), `partials/shake_state.html` (`raw` / `shake` / `structured` glyphs).
+- Static files in `static/img/`: `shake-mark.svg` (light), `shake-mark-tide.svg` (white), `favicon.svg` (ink rounded square, white wave, mint row; middle stroke dropped for ≤ 32px), `shake-state-raw.svg`, `shake-state-structured.svg`.
+- Never add symbols (anchors, ships, padlocks, sparkles), never drop the settled row, never rotate, stretch, or animate the strokes upward.
 
 ## Typography
 
-All three families are SIL OFL 1.1 WOFF2 files bundled in `static/fonts/` (latin + latin-ext subsets, `font-display: swap`); there is no Google Fonts or CDN request. Manrope speaks, Inter explains, Mono records.
+Everything is bundled under `static/fonts/` as SIL OFL 1.1 WOFF2 (latin + latin-ext, `font-display: swap`); there is no Google Fonts or CDN request.
 
-| Role | Font | Size / line height | Token | Class |
-| --- | --- | --- | --- | --- |
-| KPI figure | Manrope 800 | 32 / 38 | `--shake-text-3xl` | `.shake-kpi-figure` |
-| H1 | Manrope 800 | 28 / 34 | `--shake-text-2xl` | `h1`, `.h1` |
-| H2 | Manrope 700 | 20 / 28 | `--shake-text-xl` | `h2`, `.h2` (card titles), inline counts in the metadata strip |
-| H3 | Manrope 700 | 17 / 24 | `--shake-text-lg` | `h3`/`h4`, side-card titles, `.shake-meta-primary`, empty-state titles |
-| Body | Inter 400 | 15 / 23 | `--shake-text-base` | `body`, form controls |
-| Table / data | Inter 400 · JetBrains Mono 500 | 14 | `--shake-text-md` | every `tbody td`, `.font-mono-data`, `.shake-amount`, list titles |
-| Secondary | Inter 400 | 13 / 20 | `--shake-text-sm` | `.shake-secondary`, card subtitles, breadcrumbs, `.shake-chip-*` |
-| Label | Inter 600, uppercase, +6% | 12 / 16 | `--shake-text-xs` | `.shake-label`, `.shake-meta-key`, table headers, pills |
+- **Manrope** (500 · 600 · 700 · 800) is the whole interface: body 500, labels/buttons/card titles 600–700, H1 and figures 800.
+- **JetBrains Mono** (400 · 500) is reserved for extracted and identifying values: contract and batch numbers, UN/LOCODE ports, ISO equipment, carrier codes, currencies and amounts, SHA-256 hashes, usernames, emails and phone numbers on the profile, timestamps in audit tables, token prefixes, and identifier inputs (`.shake-input-code` uppercase codes, `.shake-input-mono` contract numbers / template versions / dates).
+- Error pages cannot load static files and fall back to the system sans stack.
 
-- JetBrains Mono is reserved for extracted/structured values: UN/LOCODE ports (`PHCEB`), ISO equipment (`40HC`), currencies and freight rates, contract and batch numbers, and SHA-256 hashes. Inline technical text (`<code>`: API paths, token prefixes) uses JetBrains Mono 400.
-- `font-variant-numeric: tabular-nums` is on for every table, badge, and numeric counter (`.shake-num`, `.shake-kpi-figure`).
-- Error pages cannot load static files, so they fall back to the system sans stack.
-- Text uses only these eight steps. Icon, avatar-initial, and wordmark sizes are component dimensions and stay literal. Inline mono values inside pills and secondary lines (`.shake-pill`, `.shake-secondary`, `.shake-meta-secondary`) inherit the surrounding size, so templates do not add `.small` to them.
-
-### Spacing rhythm
-
-Every card header, card body, toolbar, list row, and table edge shares one inline edge, `--shake-pad-x` (1.25rem), so content lines up from card to card. Block padding is `--shake-pad-y` (1rem) for card headers, KPI cells, and metadata cells, and `--shake-pad-y-compact` (0.75rem) for toolbars and list rows; card bodies use Tabler's 1.25rem. Form cards (`.shake-form-card`) keep their roomier 1.5rem / 1.75rem × 2rem body. Templates do not override card padding with `p-4`. Every card shares one elevation: a Mist hairline plus `--shake-shadow-card`.
-
-## Border Radius & Elevation
-
-| Context | Class |
-| --- | --- |
-| Status pills | `.shake-pill` (fully rounded) |
-| Data chips | `.shake-chip` (0.35rem) |
-| Buttons & form controls | 0.5rem |
-| Cards, wells, dropzone | `.card` / `.shake-well` / `.shake-dropzone` (0.75rem, Mist hairline, faint shadow) |
-
-## Domain Visual Conventions
-
-### Extraction-State Pills
-
-`templates/includes/status_badge.html` renders `DocumentFile.status` and `ProcessingJob.status` as `.shake-pill` (status text unchanged):
-
-| State | Pill | Meaning |
+| Role | Size / line height | Token / class |
 | --- | --- | --- |
-| `EXTRACTED` / `COMPLETED` | `shake-pill-verified` (`#2F7D4F`) | Successfully parsed and persisted |
-| `ARCHIVED` | `shake-pill-neutral` (Slate) | Non-destructively archived per `BR-09`; neutral so Amber stays reserved for "Needs review" |
-| `PENDING` / `PARSING` / `STITCHING` / `RUNNING` | `shake-pill-info` (Tide) | Queued or processing |
-| `FAILED` / `CANCELLED` | `shake-pill-rejected` (`#B23E37`) | Validation or parser failure |
+| Hero KPI figure | 40 / 48, 800 | `--shake-text-3xl`, `.shake-kpi-figure-xl` |
+| KPI figure | 30 / 40, 800 | `--shake-text-kpi`, `.shake-kpi-figure` |
+| H1 | 28 / 36, 800, −1.5% | `--shake-text-2xl`, `h1` |
+| Large card title | 22 / 28, 700 | `--shake-text-xl` ("1 failed upload", identity name) |
+| Card title (H2) | 17 / 24, 700 | `--shake-text-lg`, `h2` |
+| Body, nav, controls | 15 / 22.5, 500 | `--shake-text-base` |
+| Table cells, labels, buttons | 14 | `--shake-text-md` |
+| Secondary, help, errors | 13 / 20 | `--shake-text-sm` |
+| Pills, chips, captions | 12 | `--shake-text-xs` |
+| Uppercase labels and table headers | 11, 700, +8% | `--shake-text-2xs`, `.shake-label`, `.shake-meta-key`, `.shake-form-block-title`, `th` |
 
-Rate-row confidence on the contract detail page: `confidence_score >= 0.900` shows a **Verified** pill, anything lower shows **Needs review**; both show the score in JetBrains Mono. The 0.900 cut-off is a display convention only (no model or business rule uses it).
+`font-variant-numeric: tabular-nums` is on for tables, pills and counters.
 
-Role chips: `badge-role-admin` (Deep Hull fill) and `badge-role-encoder` (Tide tint).
+## Shell (`templates/base.html`)
 
-Pills are for record state only: document and job status, rate confidence, and the active / inactive / revoked state of carriers, users, and tokens. `shake-pill-neutral` (Slate, with its dot) marks archived, inactive, and revoked records. Card headers do not carry decorative pills or badges ("Healthy", "Localhost only", "Self-only access", "Parse error"): a card's subtitle carries that context, and row counts are `.shake-count` text (`<strong>3</strong> charge rows`). Archive and deactivate are neutral `btn-outline-secondary` actions; on an archived contract the toolbar shows "Archived, read-only (BR-09)" as Slate text beside the ARCHIVED pill.
+- **Sidebar (`.shake-rail`)** — light mint gradient, 1px mint edge. Lockup at the top; uppercase group headings (Workspace, Administration for admins, Account); links with a 20px Tabler icon. The active link is a **white raised pill** with teal-deep text and a teal icon. The footer shows a mint status dot with "Offline engine ready / Nothing leaves this device".
+  - **Pinned by default (≥ 992px):** 240px, and the workspace reserves 240px.
+  - **Unpinned** (pin button; `localStorage` `shake.sidebar.pinned` = `"0"`, applied before first paint as `html.shake-rail-collapsed`): a 72px rail with centered icons and hairlines in place of headings. Hover (120ms intent delay) or keyboard focus expands it **over** the canvas to 248px with a soft scrim and the pin button, as in reference screen 17. The pin button stays hidden on a pinned sidebar until it is hovered or focused.
+  - **Below 992px:** a slide-over drawer opened from the top row, with a backdrop; the workspace behind it is `inert`; Escape or the backdrop closes it and returns focus.
+  - Navigation: Dashboard (encoders), Contracts, Upload PDF · Admin overview, Carriers (admins) · Profile, Sign out (`POST`).
+- **Top row (`.shake-topbar`)** — transparent on the glow: the breadcrumb (`{% block breadcrumb %}`, `<li>` items only) on the left; "Hi, {first name}", the role in plain text, and a dark rounded-square avatar on the right, linking to the profile. Below 992px the drawer toggle and small lockup lead the row and the breadcrumb drops to its own line.
+- **Page header (`.shake-page-head`)** — H1 + one-line muted subtitle on the left, actions on the right.
+- **Footer** — "**SHAKE** · Structured Handling and Automated Knowledge Extraction" | "Data stays on this workstation" (guest pages: lock icon + "Local workstation").
+- **Alerts (`includes/messages.html`)** — rendered after the page header (`{% block messages %}` in `base.html`; pages that place alerts themselves empty that block and include the partial, e.g. inside a narrow form column). Each message shows a bold **title** (its first sentence) and a lighter **detail** line (the rest), via the presentation-only filters in `dashboard/templatetags/shake_ui.py`; message text in views is unchanged. On a page with an invalid bound `form`, an error alert whose detail is a generic "review the errors below" reads "Please review and fix the N highlighted fields below." (or "Please fix the highlighted field below."); `summary_detail` overrides it (the upload page uses "Select at least one contract PDF, then start extraction again."). Colors: success/info teal tint, warning amber, error coral.
 
-### Data Grid & Rate Table Conventions
+## Components
 
-- **Ports:** `shake-chip shake-chip-port` (Paper fill, Deep Hull text) beside the port name in Slate.
-- **Equipment:** `shake-chip shake-chip-equipment` (Tide tint) for `20GP`, `40GP`, `40HC`, `45HC`, `20RF`, `40RF`, `SPECIAL`.
-- **Carriers / formats / arbitrary legs:** `shake-chip-carrier` (Deep Hull fill), `shake-chip-format` (Deep Hull outline) for export formats and the `ORIGIN` / `DESTINATION` leg of an arbitrary charge (both legs look the same).
-- **Amounts:** right-aligned `.shake-amount` with a Slate `.shake-currency` prefix, 2 decimals with thousands grouping (`floatformat:"2g"`, e.g. `USD 2,450.00`); the ungrouped value stays in the row's `data-search` so search by amount works.
-- **Tables:** Tabler `table table-vcenter card-table` inside cards with uppercase Label headers on Paper; rate grids add `shake-rate-table shake-table-sticky` inside a `.shake-table-scroll` wrapper (sticky header, scrolls within ~70vh).
-- **Empty states:** `partials/empty_state.html` (Structured glyph, title, message, optional Tide action), never a bare "no data" row. `compact=True` gives `.shake-empty-sm` (36px glyph, tighter padding) for side cards and secondary tables (arbitrary charges, job history, export log, user roster, API tokens); primary ledgers keep the large variant. Titles carry no trailing period and the message adds the next step instead of repeating the title. An empty state offers an action only when the page or card header does not already show the same one (e.g. no Upload PDF in the contract-list empty state, no Add Rate Row in the rate-ledger empty state).
+- **Cards** — `.card` with `card-header` (title + `.shake-card-sub`, optional `.shake-count` or `.shake-card-link` "View all →" on the right). `.shake-card-header-flush` drops the header divider when a toolbar or list continues the header.
+- **Pills (record state only)** — `.shake-pill` + `-verified` (teal tint: Extracted, Completed, Active, Verified), `-neutral` (grey: Archived, Inactive, Revoked), `-rejected` (coral: Failed, Cancelled), `-review` (amber: Needs review), `-info` (teal outline + mint dot: Pending, Parsing, Stitching, Running). `includes/status_badge.html` renders `DocumentFile` / `ProcessingJob` statuses in sentence case ("Extracted").
+- **Role chips** — `badge-role-encoder` (teal tint) and `badge-role-admin` (teal-deep fill); translucent white on the teal identity card.
+- **Data chips (mono)** — `shake-chip-port`, `-equipment` (teal tint + hairline), `-carrier` (neutral grey), `-format` (white outline: XLSX/CSV, transport modes), `-muted` (template versions, token prefixes, engine version), `-verified` / `-review` (dot-less teal / amber value chips such as "Verified 0.962"), `-lg` for side-card lists. Leg pills `shake-leg-origin` / `-destination`.
+- **Buttons** — `btn-primary` (teal + glow), `btn-outline-secondary` (white, the default quiet action: Cancel, Back, Filter, Edit, Deactivate, CSV/JSON), `btn-outline-danger` (Delete, Revoke), `btn-link-teal` (Reset), `btn-paper` (white on the teal CTA). Icons sit before the label with the button's own gap (no `me-*` utilities). Disabled actions on archived contracts render as `.btn.disabled` with `aria-disabled="true"`.
+- **Forms** — `includes/form_field.html`: label (sentence case) with an **"Optional"** tag for non-required fields (no required asterisks), the control, then `includes/field_feedback.html` (`<id>_error` / `<id>_helptext`, the targets of Django's `aria-describedby`; `hide_help=True` lets a page render the help elsewhere with the same id). Invalid controls get the coral border, a 3px ring, an alert-circle in the field (date inputs and password fields keep only their own affordance), and the message with an icon underneath. Django's password-validator help renders as a rules box with ring bullets (two columns under both password fields on register). Password inputs get a show/hide eye toggle from `shake-ui.js` (the input is wrapped, never renamed).
+- **Sectioned form card** — `.card.shake-form-card` > `.card-body` (no padding) > `<fieldset class="shake-form-block">` sections divided by hairlines, each with a floated 11px uppercase `<legend class="shake-form-block-title">` and an optional `.shake-form-block-hint`, two-column `.row.g-3` fields, and a sunken `.shake-form-actions` footer (Cancel + primary with a check icon). Form pages sit in a centred `.shake-form-col` (47.5rem; `.shake-form-col-sm` 40rem for the password page) with the page header and alerts.
+- **Empty states** — `partials/empty_state.html`: a teal-tint icon well (the Structured glyph, or `icon="ti-…"` such as `ti-zoom-cancel` for no-match), title, next-step message, optional action (`action_style="secondary"` for Reset filters). `compact=True` for side cards and secondary tables.
+- **Meters** — `partials/meter_bar.html`: a segmented bar plus dot legend from `dashboard.views.build_segments` (shares rounded to 5%); widths are `.shake-pct-0` … `.shake-pct-100` classes and colors `.shake-tone-teal | mint | danger | neutral` — no inline styles.
+- **Lists** — `.shake-doc-list` (dashboard recent contracts, day headers), `.shake-schema-list`, `.shake-mini-list` (side cards), `.shake-kv` (engine key/value rows), `.shake-rule-list` (icon-well rules).
+- **Toolbars** — `.shake-table-toolbar`: search with a `/` kbd hint (a clear × replaces it when the contract list has a query), selects, Filter, Reset; `.shake-seg` equipment segmented control (white raised active segment).
 
-## Component Library
+JavaScript comes only from the local `tabler.min.js` (dropdowns, alert dismiss) and `static/js/shake-ui.js` (rail pin/drawer, `data-confirm`, copy buttons, `/` search shortcut, live table filters with lane re-grouping, upload dropzone, select-on-focus, password toggles). Motion: rail width/margins, step highlight settling down from 4px, extracting mark strokes drifting down; `prefers-reduced-motion: reduce` disables them.
 
-Tabler / Bootstrap 5 components (cards, dropdowns, alerts) with standardized Django form rendering: every visible field goes through `templates/includes/form_field.html` (label with a decorative `.shake-required` asterisk, control, then `includes/field_feedback.html` with the `<id>_error` / `<id>_helptext` targets of Django's `aria-describedby`), with `includes/form_errors.html` for non-field errors and hidden fields, on top of `BootstrapFormMixin`. Errors use one `.invalid-feedback` container per field (13px, Rejected, `.shake-field-error` line per message); code inputs (ports, carrier and currency codes) use `.shake-input-code` (JetBrains Mono, uppercase); an invalid upload dropzone turns Rejected via `:has(.is-invalid)`. Brand components in `shake-theme.css`:
+## Page Patterns
 
-- Shell: `.shake-rail` (navigation rail), `.shake-topbar`, `.shake-page-head` (two-part page header).
-- Metrics: `.shake-kpi-strip` (4-card grid: one `.shake-hero` Deep Hull card with a Sea Glass `.shake-kpi-figure`, then three white `.shake-kpi` cards with a 12px uppercase `.shake-label`, a Manrope `.shake-kpi-figure` in `tabular-nums`, and a `.shake-kpi-caption`).
-- Side rail: `.shake-side-stack`, `.shake-side-card`, `.shake-mini-list` (compact rows), `.shake-card-link` (quiet "All contracts →" / "Manage carriers →" header link), `.shake-steps` (vertical `1 · Raw → 2 · SHAKE → 3 · Structured`, shown only on the upload page, where `.is-current` / `.is-done` / `.is-working` track the selection), `.shake-rule-list`.
-- Data: `.shake-meta-strip` / `.shake-meta-cell` (4-cell metadata strip + a full-width cell), `.shake-table-toolbar` (search with `.shake-kbd` `/` hint, selects, `.shake-count`), `.shake-seg` / `.shake-seg-btn` (equipment pills), `.shake-lane` (Origin → Destination chips + names), `.shake-copy` (copy button, Tide when `.is-copied`), `.shake-section-label`.
-- Forms: `.shake-form-card`, `.shake-form-block` (fieldset) + `.shake-form-block-title` (12px uppercase legend) + `.shake-form-block-hint`, `.shake-form-actions`.
-- Upload: `.shake-dropzone` (`.is-dragover`, `.has-files`), `.shake-file-list` / `.shake-file-card`, `.shake-extracting`.
-- Existing: `.shake-hero`, `.shake-cta-tide` with `.btn-paper`, `.shake-well`, `.shake-meta-key`, `.shake-pill-*`, `.shake-chip-*`.
-
-JavaScript comes only from the local `tabler.min.js` (Bootstrap dropdowns, alert dismiss) and `static/js/shake-ui.js` (rail pin / drawer, `data-confirm` prompts, copy buttons, `/` search shortcut, live table filters, upload dropzone). Motion: the rail animates width only; the upload step highlight and new file cards arrive from 4px above and settle down (`@keyframes shake-step-settle`); the extracting state lets the strokes fade and drift down (`@keyframes shake-settle`). Nothing rotates or moves upward, and `prefers-reduced-motion: reduce` turns off rail, step, copy, and pill transitions and animations.
-
-## Layout Patterns
-
-- **Signed-in shell (`templates/base.html`):** Deep Hull navigation rail (`.shake-rail`). At `>= 992px` it is a 72px compact rail (cropped Settle mark: Paper waves + Sea Glass row, centered Tabler icons, Sea Glass active left rail, hairlines in place of group headings) and the workspace reserves a fixed 72px margin. Hover or keyboard focus expands it over the canvas to 252px (`220ms cubic-bezier(0.22, 1, 0.36, 1)`, shadow `12px 0 32px rgba(9, 27, 38, 0.24)`), fading in the `SHAKE` wordmark, the grouped navigation, and the Abyss footer `contract in · structured data out · nothing leaves the device`. The pin button (`localStorage` `shake.sidebar.pinned`) locks it open and reserves 252px. Below `992px` it is a slide-over drawer opened from the top bar, with a dismissible backdrop. Navigation:
-  - Workspace: Dashboard (`/dashboard/encoder/`, ENCODER only), Contracts (`/contracts/`), Upload PDF (`/contracts/upload/`).
-  - Administration (ADMIN only): Admin overview (`/dashboard/admin/`), Carriers (`/contracts/carriers/`).
-  - Account: Profile (`/accounts/profile/`), Sign out (`POST` logout form).
-  - The sticky Manifest Paper top bar shows the drawer toggle and small lockup (`< 992px`) and the user's name, role chip, and avatar. It carries no workspace label (the H1 already names the page). The footer shows only the product name; the offline promise lives in the rail tagline, the guest privacy note, and the upload rules.
-- **Page header:** every signed-in page starts with `.shake-page-head`: breadcrumb, Manrope H1, one-line Slate subtitle on the left; primary CTAs on the right.
-- **Guest pages (login, register):** no app chrome; a centered white card on Manifest Paper with the light-surface lockup, then the H1 directly (no eyebrow label above it), Tide submit button and focus rings, and a local-device privacy note under the card.
-- **Dashboards:** Tier 1 is the 4-card KPI strip (encoder: structured rate rows, batches, extracted contracts, exports; admin: system-wide rate rows, users, extracted contracts, active carriers). Tier 2 is an 8 / 4 split: the Recent Contracts ledger (admin: plus the user roster) on the left, with a quiet "All contracts →" header link; the side rail holds, for the encoder, the reversed Tide upload CTA (the dashboard's one upload action at `>= 992px`; below that the page header shows Upload PDF instead, because the CTA stacks under the ledger), output schemas, and active carriers; for the admin, the Offline Engine card (engine name and mode, status, latency target as `.shake-mini-list` rows), the carrier registry, and recent exports. There are no Quick Actions cards or pipeline explainers on the dashboards (they repeated the rail and the page header); the admin page header keeps only Upload PDF.
-- **Contract Detail (`/contracts/<id>/`), 4 zones:** (1) page header with the contract number in Mono, carrier chip, and status pill, plus a toolbar: `Export XLSX` / `CSV` / `JSON` button group, Edit Metadata, Archive (`data-confirm`). (2) Metadata strip: Carrier & Code, Validity Window (Effective → Expiration), Extracted Line Items (freight rate and arbitrary charge counts), Source File & SHA-256 (file name, pages, size, truncated hash + copy button for the full hash), then a full-width Trade Scope & Commodity cell. (3) Base Ocean Freight Rates ledger with an integrated filter bar (`Showing X of Y rates`, search by port / code / amount with `/`, equipment pills `All` / `20GP` / `40GP` / `40HC` / `45HC`, confidence select, clear) and `+ Add Rate Row`. Columns in scan order: Lane (UN/LOCODE chips `PHCEB → USLAX`, port names, route copy), Equipment, Rate & Currency (right-aligned, grouped thousands, e.g. `USD 1,950.50`), Source · Notes (row number, page span, "stitched across pages" when the span covers more than one page; the schema stores no transit or free-time fields), Confidence, Actions (icon-only Edit / Delete). (4) Below a "Surcharges & audit trail" divider: Arbitrary Charges, then Processing Job History and Export Audit Log, each full width. A job row shows one line per job; its `error_message`, when present, follows as a borderless detail row (`tr.has-detail` + `tr.shake-detail-row`) in Rejected for FAILED jobs and Slate otherwise.
-- **Contract list & carrier directory:** search (`/` shortcut) and filters sit in the table card's toolbar. The contract list submits its existing `q` / `status` `GET` form; the carrier directory filters the rendered rows client-side by text and status. Mono primary identifiers, right-aligned numbers, semantic pills, right-aligned actions, and Structured-glyph empty states. The contract number is the row's link to its detail page (no separate Inspect button); contract-list rows end in a fixed pair, an Edit icon and a `⋯` menu (Export XLSX / CSV / JSON, then Archive as a `data-confirm` form), so actions align whether or not a row is archived. The encoder dashboard's Recent Contracts keeps only an Export menu, and a failed upload's diagnostic sits under its file name (`.shake-diagnostic`) instead of in the Actions column. Row menus inside `.table-responsive` set `data-bs-popper-config='{"strategy":"fixed"}'` so the scroll container does not clip them.
-- **Upload (`/contracts/upload/`), 7 / 5 split:** left card with the carrier template hint (`carrier_profile`), the PDF dropzone (`pdf_files`) with live file cards (name, size, remove), the extracting state, and Start Extraction; right column with the `1 · Raw` → `2 · SHAKE` → `3 · Structured` steps (step 1 is current, then done once files are chosen while step 2 becomes current) and the ingestion rules (100% local parsing, SHA-256 duplicate protection, vector text only).
-- **Forms (contract, rate, carrier, profile edit, password):** page header + one card; fields grouped into fieldsets with 12px uppercase legends and 2-column rows (Contract # + Carrier, Effective + Expiration Date, Origin + Destination Port Code, Origin + Destination Port Name, Equipment Type + Base Rate, Carrier Code + Name, Template + Active); errors sit directly under each field.
-- **Profile:** page header (Change Password, Edit Profile) → Deep Hull identity card (natural height, top-aligned) beside sectioned details (Identity, Operations, Activity) → Local API Tokens (Generate a token, Your tokens).
+- **Public landing (`/`, signed-out visitors; `templates/dashboard/landing.html`, CSS section 16 `.shake-lp-*`)** — standalone page (no rail or top row) on a mint glow that fades to white. Top bar: lockup (links to `/`), in-page links How it works · Features · Export formats · Security (992px+ only), "Sign in" text link and primary "Create account ›". Hero: 52px H1 "Shake the contract loose." with a teal second line "Let the data settle.", lede, primary "Get started" (→ register), three proof items (local parsing, SHA-256, ISO equipment), and the dot-matrix contract illustration (`partials/landing_document_art.html`: a generated 22px-grid SVG whose dots use `.shake-art-*` fills, ink title rows, teal text rows, mint settled row, loose dots shaking off to the right). Product preview: a static, decorative render of the contract detail screen in a white frame (`role="img"` + description), fading out at the bottom; below 992px it drops the mini sidebar, below 768px the action buttons, toolbar, and extra table columns. Sections, each with an eyebrow (`.shake-lp-eyebrow`, teal rule + 11px uppercase) and a 40px heading with a teal phrase: **How it works** (three step cards with dot glyphs from `partials/landing_step_glyph.html`, the middle SHAKE step on the teal gradient, arrows between at 992px+), **Features** (six cards: icon well, title, copy, mono chips), **Export formats** (mint wash; three cards with an ink `.xlsx` / `.csv` / `.json` tag and a check list), **Security** (teal → teal-deep band: headline with a `--shake-mint-bright` phrase, three stats in a `<dl>`, three translucent cards; `#local-api` anchors the loopback card), the closing CTA card (primary Create account + outline Sign in), and a four-column footer (brand, Product, Trust, Account; © year and the mint "Runs locally" status). Every CTA uses `{% url 'login' %}` / `{% url 'register' %}`; section links are in-page anchors with `scroll-margin-top` and smooth scrolling (off under reduced motion). Grids collapse 3 → 2 → 1 (a lone last card spans both columns at tablet width), the steps and the band stack below 992px, and the nav keeps only Sign in + Create account below 992px.
+- **Guest (login, register)** — a 500px mint brand panel (lockup, "Shake the contract loose. *Let the data settle.*", product line, Raw → SHAKE → Structured steps with SHAKE current, "Runs locally" note) beside the form column on the glow, with its own footer. Login: H1, subtitle, fields, full-width "Sign in to SHAKE", divider, register link. Register: Identity / Operations / Security sections in one card, full-width rules box, full-width submit, sign-in link. Below 992px the panel becomes a compact header (lockup + headline).
+- **Encoder dashboard** — row 1: settled-rows hero (mint wash, 40px figure, "+ N arbitrary charges" tag, "All contracts ↗"), **Needs attention** (failed-upload count, latest file and diagnostic, "Review in contracts →"; or a check well and "No failed uploads"), and the teal **upload CTA** ("Upload Ocean Freight Contract PDF" + white Upload PDF). Row 2: one card with three meters (My batches: processed / in progress / failed; Extracted contracts: extracted / archived; Exports: XLSX / CSV / JSON). Row 3 (8/4): Recent contracts grouped by day ("Today · Sat, Nov 28") with icon well, contract number or "Not extracted", file name, carrier chip, pill, rate-row count, time and an export menu; Output schemas with Active carrier profiles chips. Empty: the structured-glyph empty state with Upload PDF.
+- **Admin dashboard** — header with Upload PDF; four KPI cards (first with the mint wash); Recent contracts table (contract + file, carrier, operator, status, started) and Registered SHAKE users (avatar, name, mono username · email, department, batches, role chip, status); side column: Offline engine (status pill, engine + version chip, Status / Latency target rows), Carrier registry ("Template v1.0 · N contracts"), Recent exports.
+- **Contract list** — header with Upload PDF; "Extracted contract records" card with count, toolbar (search, status, Filter, Reset), table (mono contract link + file, carrier chip, trade scope, mono validity, base rates, pill, Edit + ⋯ menu with exports and Archive). No match: zoom-cancel empty state with Reset filters. Below: "Recent failed ingestion documents" with count, diagnostic and outline Delete.
+- **Contract detail** — header: mono contract number, carrier chip, status pill, carrier · scope subtitle; toolbar: segmented Export XLSX (primary) / CSV / JSON, Edit metadata, Archive. Archived: teal banner "Archived · read-only (BR-09). Rates and metadata can no longer be changed. Exports remain available.", disabled Edit metadata and Add rate row, no Archive or row actions. Metadata strip (Carrier & code + batch, Validity window, Extracted line items, Source file & SHA-256 with copy) + Trade scope & commodity row. **Base ocean freight rates**: toolbar (count, search, equipment segments, confidence select, clear) and a ledger grouped by lane — one `<tr>` per rate (so filters keep working), the lane cell printed on every row but shown only on the first visible row of each lane (`is-lane-first`, re-marked by the script after filtering), amber tint + left bar on review rows, "Stitched across pages" chip. Below the "Surcharges & audit trail" rule: arbitrary charges (leg pills, location chips, mode chips), Processing job history (count, mono timestamps, error detail rows), Export Audit Log.
+- **Upload (7 / 5)** — "Select contract files" card: Carrier section, Contract PDFs dropzone (white icon well, "Drop contract PDFs here, or choose files", file summary, Choose files button once enhanced, rules text; dashed coral with the error when invalid), extracting state, sunken footer (hint, Cancel, Start extraction). Right: "What happens to your PDF" numbered steps with a "Current step" chip (step 2 becomes current once files are chosen), and Ingestion rules with icon wells.
+- **Forms** — rate row, contract metadata, carrier, profile edit (read-only identity header with avatar, username and role; avatar row), password (stacked fields, divider after the current password): see the sectioned form card above.
+- **Profile** — header (Change password, Edit profile); teal identity card (translucent avatar, name, mono @username · department, role chip, Member since / Last signed in) beside "Account and operational details" (Identity and Operations three-column grids); **Local API Tokens** card (endpoints in `<code>`, one-time "Copy your new token now" alert, label input + Generate token on one row, token table with masked-key chip, mono created time, Never / last used, status pill, outline Revoke; empty: "No API tokens yet").
+- **Carriers** — header with Add carrier profile; registry card with count, search and status filters, table (code chip, name, template chip, contracts, status pill, Edit and Deactivate / Activate).
+- **Errors** — `403.html` uses the shell with a coral-well empty state; `404.html` / `500.html` stay standalone (inline CSS with the same tokens, inline SVG mark, glow background, hardcoded links).
 
 ## Copy, Responsive, and Accessibility Conventions
 
-- **Sentence case** for headings, page titles, labels (including form labels, set in `label=` / `Meta.labels`, never by changing model `verbose_name`, which would need a migration), buttons, links, and empty states: "Add rate row", "Edit metadata", "Back to contracts", "Origin port code (POL)". Product, role, and format names keep their capitals (SHAKE, Freight Analyst / Encoder, Operations Admin, PDF, API, SHA-256, XLSX, UN/LOCODE). Uppercase table headers and labels come from CSS, so their source text is sentence case too.
-- Test-anchored strings stay verbatim and are the only Title Case headings left: "Upload Ocean Freight Contract PDF" (upload H1 and encoder CTA), "Operations Admin Control Center" (admin H1), "Export Audit Log", "Local API Tokens", plus "No API tokens yet" and "Copy your new token now".
-- **Page gutter:** `--tblr-page-padding` stays 1rem below 992px (Tabler drops it to 0.5rem, narrower than a `.row.g-4` gutter, which caused a 4px horizontal overflow on tablets).
-- **Scroll containers:** `.shake-table-scroll` caps its height (`min(70vh, 42rem)`) only at `>= 768px`; on phones the page scrolls instead of a nested table.
-- **Targets:** `.shake-copy` is at least 24px tall and the icon-only copy button 24 × 24px (WCAG 2.5.8); the lane copy icon rests at 0.75 opacity (>= 3 : 1).
-- **Rail and drawer:** at `>= 992px` a pointer hover expands the rail after a 120ms intent delay (keyboard focus expands it immediately; collapsing is never delayed). Below 992px the open drawer makes `.page-wrapper` `inert`, so Tab stays inside the drawer; Escape or the backdrop closes it and returns focus to the opener.
+- **Sentence case** for headings, labels, buttons and empty states. Test-anchored strings stay verbatim and are the only Title Case headings: "Upload Ocean Freight Contract PDF" (upload H1 and encoder CTA), "Operations Admin Control Center", "Export Audit Log", "Local API Tokens", plus "No API tokens yet" and "Copy your new token now". (The reference screens show sentence case for the first, third and fourth; the verbatim strings win.)
+- Verified at **1440px, 768px and 390px** (the landing page included): no horizontal page overflow; wide tables scroll inside their card (`.table-responsive`); grids collapse (dashboard summary 3 → 2 → 1, meters 3 → 1, KPI strip 4 → 2, profile and upload columns stack below 992px).
+- `.shake-table-scroll` caps its height only from 768px (phones scroll the page instead).
+- Copy buttons are at least 24px tall (WCAG 2.5.8); icon-only buttons carry `aria-label`s; decorative icons are `aria-hidden`.
 
 ## Icons
 
-Tabler Icons webfont (`ti ti-*`, bundled locally in `static/vendor/tabler/icons/`) for UI affordances only (`me-1` in compact buttons). No icon may stand in for the brand mark, and ship / anchor / padlock / sparkle icons are not used as brand imagery.
+Tabler Icons webfont (`ti ti-*`, bundled in `static/vendor/tabler/icons/`) for UI affordances only. No icon stands in for the brand mark.

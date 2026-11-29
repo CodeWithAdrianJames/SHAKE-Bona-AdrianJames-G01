@@ -110,8 +110,15 @@ class RegistrationAndAuthTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Invalid email or password")
 
+    def test_root_renders_landing_page_with_auth_links_for_anonymous_user(self):
+        response = self.client.get(reverse("dashboard"))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "dashboard/landing.html")
+        self.assertContains(response, f'href="{reverse("login")}"')
+        self.assertContains(response, f'href="{reverse("register")}"')
+
     def test_protected_dashboard_redirects_anonymous_user_to_login(self):
-        dashboard_url = reverse("dashboard")
+        dashboard_url = reverse("dashboard_root")
         response = self.client.get(dashboard_url)
         self.assertRedirects(response, f"{reverse('login')}?next={dashboard_url}")
 

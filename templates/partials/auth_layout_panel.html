@@ -1,0 +1,25 @@
+{% comment %}
+Guest (sign-in / register) brand panel: lockup, the product line, the Raw -> SHAKE -> Structured steps,
+and the local-only promise. Decorative product copy only; the page's H1 lives in the form column.
+{% endcomment %}<aside class="shake-auth-panel" aria-label="About SHAKE">
+    {% include "partials/shake_lockup.html" with tone="light" scale="lg" %}
+    <div class="shake-auth-pitch">
+        <p class="shake-auth-headline">Shake the contract loose. <span>Let the data settle.</span></p>
+        <p class="shake-auth-lede">Ocean freight contract extraction for pricing and tariff teams.</p>
+        <ol class="shake-steps shake-auth-steps">
+            <li class="shake-steps-item">
+                <span class="shake-steps-num" aria-hidden="true">1</span>
+                <div><div class="shake-steps-title">Raw</div><p>Unstructured carrier PDF. Every carrier formats it differently.</p></div>
+            </li>
+            <li class="shake-steps-item is-current">
+                <span class="shake-steps-num" aria-hidden="true">2</span>
+                <div><div class="shake-steps-title">SHAKE</div><p>Vector text, stitched tables, bound metadata.</p></div>
+            </li>
+            <li class="shake-steps-item">
+                <span class="shake-steps-num" aria-hidden="true">3</span>
+                <div><div class="shake-steps-title">Structured</div><p>Clean rate rows, ready to review and export as XLSX, CSV, or JSON.</p></div>
+            </li>
+        </ol>
+    </div>
+    <p class="shake-auth-trust"><i class="ti ti-shield-check" aria-hidden="true"></i>Runs locally &mdash; contract data never leaves this device.</p>
+</aside>

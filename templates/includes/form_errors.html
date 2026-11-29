@@ -1,9 +1,9 @@
 {% if form.non_field_errors %}
-    <div class="alert alert-danger d-flex align-items-start gap-2" role="alert">
-        <i class="ti ti-alert-octagon shake-alert-icon" aria-hidden="true"></i>
-        <div>
+    <div class="alert alert-danger" role="alert">
+        <i class="ti ti-alert-circle shake-alert-icon" aria-hidden="true"></i>
+        <div class="shake-alert-body">
             {% for error in form.non_field_errors %}
-                <div>{{ error }}</div>
+                <span class="shake-alert-title">{{ error }}</span>
             {% endfor %}
         </div>
     </div>

@@ -1,0 +1,10 @@
+{% comment %}
+Segmented meter: a bar of coloured segments plus a dot legend.
+Usage: {% include "partials/meter_bar.html" with segments=batch_segments %}
+`segments` comes from dashboard.views.build_segments: label, count, tone (teal | mint | danger | neutral) and
+pct (0–100 in steps of 5). Widths are the .shake-pct-<n> classes, never inline styles; an empty total leaves
+the grey track. hide_empty_label="In progress" drops that legend item while its count is 0.
+{% endcomment %}<div class="shake-meter-bar" role="img" aria-label="{% for seg in segments %}{{ seg.label }} {{ seg.count }}{% if not forloop.last %}, {% endif %}{% endfor %}">{% for seg in segments %}{% if seg.pct %}<span class="shake-meter-seg shake-tone-{{ seg.tone }} shake-pct-{{ seg.pct }}"></span>{% endif %}{% endfor %}</div>
+<ul class="shake-meter-legend" aria-hidden="true">
+    {% for seg in segments %}{% if seg.count or seg.label != hide_empty_label %}<li><span class="shake-dot shake-tone-{{ seg.tone }}"></span>{{ seg.label }} <span class="shake-num">{{ seg.count }}</span></li>{% endif %}{% endfor %}
+</ul>
