@@ -12,7 +12,7 @@
 
 {% block content %}
 <div class="row justify-content-center">
-    <div class="col-12 col-lg-10 col-xl-8">
+    <div class="col-12 shake-form-col">
         <div class="shake-page-head">
             <div class="shake-page-head-main">
                 <h1>Update your SHAKE profile</h1>
@@ -20,7 +20,7 @@
             </div>
             <div class="shake-page-head-actions">
                 <a href="{% url 'profile' %}" class="btn btn-outline-secondary">
-                    <i class="ti ti-arrow-left me-1"></i>Back to profile
+                    <i class="ti ti-arrow-left"></i>Back to profile
                 </a>
             </div>
         </div>
@@ -29,21 +29,22 @@
         <div class="card shake-form-card">
             <div class="card-body">
                 <!-- Current identity (read-only username and role) -->
-                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 shake-well mb-4">
-                    <div class="d-flex align-items-center gap-3">
+                <div class="shake-form-identity">
+                    <div class="d-flex align-items-center gap-3 min-w-0">
                         {% if user.profile_photo %}
-                            <img src="{{ user.profile_photo.url }}" alt="{{ user.full_name_or_username }}" class="shake-avatar shake-avatar-lg">
+                            <img src="{{ user.profile_photo.url }}" alt="" class="shake-avatar shake-avatar-lg">
                         {% else %}
-                            <span class="shake-avatar-fallback shake-avatar-lg">{{ user.initials }}</span>
+                            <span class="shake-avatar-fallback shake-avatar-lg" aria-hidden="true">{{ user.initials }}</span>
                         {% endif %}
-                        <div>
-                            <div class="shake-field-value">{{ user.full_name_or_username }}</div>
-                            <div class="shake-secondary">
-                                Username: <strong>{{ user.username }}</strong> (read-only)
-                            </div>
+                        <div class="min-w-0">
+                            <div class="shake-form-identity-name">{{ user.full_name_or_username }}</div>
+                            <div class="shake-secondary">Username <span class="font-mono-data shake-strong-num">{{ user.username }}</span> &middot; read-only</div>
                         </div>
                     </div>
-                    <span class="badge {% if user.role == 'ADMIN' %}badge-role-admin{% else %}badge-role-encoder{% endif %}">{{ user.get_role_display }}</span>
+                    <div class="shake-form-identity-role">
+                        <span class="badge {% if user.role == 'ADMIN' %}badge-role-admin{% else %}badge-role-encoder{% endif %}">{{ user.get_role_display }}</span>
+                        <span class="shake-faint">Role &middot; read-only</span>
+                    </div>
                 </div>
 
                 <form method="post" enctype="multipart/form-data" novalidate>
@@ -62,7 +63,7 @@
                     <fieldset class="shake-form-block">
                         <legend class="shake-form-block-title">Operations</legend>
                         <div class="row g-3">
-                            <div class="col-12 col-md-7">
+                            <div class="col-12 col-md-6">
                                 {% include "includes/form_field.html" with field=form.department %}
                                 <datalist id="shake-department-options">
                                     <option value="Pricing & Tariff Management"></option>
@@ -72,23 +73,26 @@
                                     <option value="Ocean Freight Audit"></option>
                                 </datalist>
                             </div>
-                            <div class="col-12 col-md-5">{% include "includes/form_field.html" with field=form.contact_number %}</div>
+                            <div class="col-12 col-md-6">{% include "includes/form_field.html" with field=form.contact_number %}</div>
                         </div>
                     </fieldset>
 
                     <fieldset class="shake-form-block">
                         <legend class="shake-form-block-title">Avatar</legend>
-                        <div class="row g-3">
-                            <div class="col-12">{% include "includes/form_field.html" with field=form.profile_photo %}</div>
+                        <div class="shake-avatar-row">
+                            {% if user.profile_photo %}
+                                <img src="{{ user.profile_photo.url }}" alt="" class="shake-avatar shake-avatar-lg">
+                            {% else %}
+                                <span class="shake-avatar-fallback shake-avatar-lg" aria-hidden="true">{{ user.initials }}</span>
+                            {% endif %}
+                            <div class="min-w-0 flex-grow-1">{% include "includes/form_field.html" with field=form.profile_photo optional_inline=True %}</div>
                         </div>
                     </fieldset>
 
                     <div class="shake-form-actions">
-                        <a href="{% url 'profile' %}" class="btn btn-outline-secondary px-4">
-                            Cancel
-                        </a>
-                        <button type="submit" class="btn btn-primary px-4">
-                            <i class="ti ti-circle-check me-1"></i>Save profile changes
+                        <a href="{% url 'profile' %}" class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="ti ti-check" aria-hidden="true"></i>Save profile changes
                         </button>
                     </div>
                 </form>

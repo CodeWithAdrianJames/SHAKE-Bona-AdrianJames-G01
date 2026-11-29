@@ -18,7 +18,7 @@
     </div>
     <div class="shake-page-head-actions">
         <a href="{% url 'carrier_create' %}" class="btn btn-primary">
-            <i class="ti ti-circle-plus me-1"></i>Add carrier profile
+            <i class="ti ti-circle-plus"></i>Add carrier profile
         </a>
     </div>
 </div>
@@ -45,7 +45,7 @@
             <option value="inactive">Inactive</option>
         </select>
         <button type="button" class="btn btn-quiet" data-shake-filter-reset hidden>
-            <i class="ti ti-x me-1"></i>Clear filters
+            <i class="ti ti-x"></i>Clear filters
         </button>
     </div>
     <div class="table-responsive">
@@ -78,17 +78,17 @@
                     </td>
                     <td class="text-end text-nowrap">
                         <a href="{% url 'carrier_edit' carrier.pk %}" class="btn btn-sm btn-outline-primary" aria-label="Edit carrier {{ carrier.carrier_code }}">
-                            <i class="ti ti-pencil me-1"></i>Edit
+                            <i class="ti ti-pencil"></i>Edit
                         </a>
                         <form method="post" action="{% url 'carrier_toggle' carrier.pk %}" class="d-inline m-0">
                             {% csrf_token %}
                             {% if carrier.is_active %}
                                 <button type="submit" class="btn btn-sm btn-outline-secondary" aria-label="Deactivate carrier {{ carrier.carrier_code }}">
-                                    <i class="ti ti-player-pause me-1"></i>Deactivate
+                                    <i class="ti ti-player-pause"></i>Deactivate
                                 </button>
                             {% else %}
                                 <button type="submit" class="btn btn-sm btn-outline-verified" aria-label="Activate carrier {{ carrier.carrier_code }}">
-                                    <i class="ti ti-player-play me-1"></i>Activate
+                                    <i class="ti ti-player-play"></i>Activate
                                 </button>
                             {% endif %}
                         </form>

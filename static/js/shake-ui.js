@@ -314,6 +314,8 @@
         var summary = form.querySelector("[data-shake-file-summary]");
         var steps = document.querySelectorAll("[data-shake-step]");
         var canEditFiles = typeof window.DataTransfer === "function";
+        // The styled "Choose files" button replaces the native input only once this script is running.
+        zone.classList.add("is-enhanced");
 
         function setStep(current) {
             Array.prototype.forEach.call(steps, function (step) {

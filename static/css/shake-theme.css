@@ -1111,6 +1111,11 @@ textarea.form-control { min-height: 4.75rem; }
 /* Code inputs (UN/LOCODE ports, carrier and currency codes) read like the extracted chips they become. */
 .shake-input-code { font-family: var(--shake-font-mono); font-weight: 500; text-transform: uppercase; font-variant-numeric: slashed-zero; }
 .shake-input-code::placeholder { font-family: var(--shake-font-ui); font-weight: 500; text-transform: none; }
+/* Identifiers keep their case but read as extracted data (contract numbers, template versions, dates). */
+.shake-input-mono, input[type="date"].form-control { font-family: var(--shake-font-mono); font-weight: 500; font-variant-numeric: slashed-zero; }
+.shake-input-mono::placeholder { font-family: var(--shake-font-ui); }
+/* Date inputs keep the native calendar affordance; the ring and message mark the error instead of a second icon. */
+input[type="date"].form-control.is-invalid { background-image: none; padding-right: 0.8125rem; }
 .input-group-text { background: var(--shake-sunken); border-color: var(--shake-line-input); color: var(--shake-muted); }
 
 /* Password field with a show / hide toggle (data-shake-password-toggle). */
@@ -1189,7 +1194,9 @@ textarea.form-control { min-height: 4.75rem; }
     border-radius: var(--shake-radius-control);
     background: var(--shake-surface);
 }
-.shake-check-box .form-check-input { margin-top: 0; margin-left: -1.8125rem; width: 1.125rem; height: 1.125rem; border-radius: 0.3125rem; }
+.shake-check-box { gap: 0.625rem; padding-left: 0.8125rem; }
+.shake-check-box .form-check-input { float: none; flex-shrink: 0; margin: 0; width: 1.125rem; height: 1.125rem; border-radius: 0.3125rem; }
+.shake-check-box .form-check-label { margin: 0; }
 
 /* Upload dropzone */
 .shake-dropzone {
@@ -1668,7 +1675,8 @@ tr:hover .shake-lane .shake-copy,
     color: var(--shake-ink-3);
 }
 .shake-form-block-title:has(+ .row) { margin-bottom: 0; }
-.shake-form-block-title + .shake-form-block-hint { clear: left; margin: -0.625rem 0 1rem; font-size: var(--shake-text-md); color: var(--shake-muted); }
+.shake-form-block-title:has(+ .shake-form-block-hint) { margin-bottom: 0.25rem; }
+.shake-form-block-title + .shake-form-block-hint { clear: left; margin: 0; font-size: var(--shake-text-md); color: var(--shake-muted); }
 .shake-form-block-hint + .row { margin-top: 0; }
 .shake-form-actions {
     display: flex;
@@ -1682,7 +1690,7 @@ tr:hover .shake-lane .shake-copy,
     border-radius: 0 0 var(--shake-radius-card) var(--shake-radius-card);
 }
 @media (min-width: 768px) { .shake-form-actions { padding: 1rem 1.75rem; } }
-.shake-form-actions-hint { display: flex; align-items: flex-start; gap: 0.5rem; margin-inline-end: auto; max-width: 24rem; font-size: var(--shake-text-sm); color: var(--shake-muted); }
+.shake-form-actions-hint { display: flex; align-items: flex-start; gap: 0.5rem; flex: 1 1 12rem; margin-inline-end: auto; max-width: 22rem; font-size: var(--shake-text-sm); color: var(--shake-muted); }
 .shake-form-actions-hint .ti { color: var(--shake-icon); margin-top: 0.125rem; }
 /* Narrow centred form column (forms and their error summary share one edge). */
 .shake-form-col { max-width: 47.5rem; margin-inline: auto; }
@@ -1874,6 +1882,54 @@ tr:hover .shake-lane .shake-copy,
 .shake-leg-destination { background: var(--shake-teal-tint-2); color: var(--shake-ink); }
 .btn-link-teal { box-shadow: none; }
 .shake-table-toolbar + .shake-empty { border-top: 1px solid var(--shake-line); }
+
+/* ==========================================================================
+   14c. Upload page and sectioned forms
+   ========================================================================== */
+
+/* Alerts and the extracting state sit inside padded form cards. */
+.shake-form-card .card-body > form > .alert { margin: 1.5rem var(--shake-pad-x) 0; }
+.shake-form-card .shake-extracting { margin: 0 var(--shake-pad-x) 1.5rem; }
+@media (min-width: 768px) {
+    .shake-form-card .card-body > form > .alert { margin-inline: 1.75rem; }
+    .shake-form-card .shake-extracting { margin-inline: 1.75rem; }
+}
+
+/* Dropzone contents */
+.shake-dropzone { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; padding: 1.5rem 1.25rem 1.25rem; }
+.shake-dropzone-icon { margin-bottom: 0.375rem; }
+.shake-dropzone-label { margin: 0; font-size: var(--shake-text-base); font-weight: 600; color: var(--shake-ink); cursor: pointer; }
+.shake-dropzone-link { color: var(--shake-teal); }
+.shake-dropzone-button { display: none; margin-top: 0.25rem; cursor: pointer; }
+.shake-dropzone.is-enhanced .shake-dropzone-button { display: inline-flex; }
+.shake-dropzone.is-enhanced .shake-dropzone-input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+.shake-dropzone.is-enhanced:focus-within .shake-dropzone-button { box-shadow: var(--shake-focus-ring); border-color: var(--shake-teal); }
+.shake-dropzone .shake-file-list { width: 100%; }
+.shake-dropzone .form-text { max-width: 26rem; margin-top: 0.75rem; font-size: var(--shake-text-sm); color: var(--shake-muted) !important; }
+.shake-dropzone .invalid-feedback { display: flex; justify-content: center; }
+.shake-dropzone:has(.is-invalid) { border-style: dashed; }
+
+/* Read-only identity header (profile edit) */
+.shake-form-identity {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.25rem var(--shake-pad-x);
+    border-bottom: 1px solid var(--shake-line);
+    background: var(--shake-sunken);
+    border-radius: var(--shake-radius-card) var(--shake-radius-card) 0 0;
+}
+@media (min-width: 768px) { .shake-form-identity { padding-inline: 1.75rem; } }
+.shake-form-identity-name { font-size: var(--shake-text-lg); font-weight: 600; color: var(--shake-ink); }
+.shake-form-identity-role { display: flex; flex-direction: column; align-items: flex-end; gap: 0.375rem; font-size: var(--shake-text-sm); }
+.shake-avatar-row { display: flex; align-items: flex-start; gap: 1.25rem; }
+.shake-avatar-row .form-label { margin-bottom: 0.375rem; }
+
+/* Stacked fields with a divider after the first (password change) */
+.shake-field-stack-item + .shake-field-stack-item { margin-top: 1.25rem; }
+.shake-field-stack-item:first-child { padding-bottom: 1.25rem; border-bottom: 1px solid var(--shake-line); }
 
 /* ==========================================================================
    15. Guest pages (sign in, register): mint brand panel | form column

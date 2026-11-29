@@ -155,12 +155,12 @@
             <ul class="pagination m-0">
                 {% if page_obj.has_previous %}
                     <li class="page-item">
-                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ search_query|urlencode }}&status={{ status_filter|urlencode }}"><i class="ti ti-chevron-left me-1"></i>Previous</a>
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ search_query|urlencode }}&status={{ status_filter|urlencode }}"><i class="ti ti-chevron-left"></i>Previous</a>
                     </li>
                 {% endif %}
                 {% if page_obj.has_next %}
                     <li class="page-item">
-                        <a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ search_query|urlencode }}&status={{ status_filter|urlencode }}">Next<i class="ti ti-chevron-right ms-1"></i></a>
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ search_query|urlencode }}&status={{ status_filter|urlencode }}">Next<i class="ti ti-chevron-right"></i></a>
                     </li>
                 {% endif %}
             </ul>

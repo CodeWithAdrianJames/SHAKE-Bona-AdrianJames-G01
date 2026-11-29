@@ -12,7 +12,7 @@
 
 {% block content %}
 <div class="row justify-content-center">
-    <div class="col-12 col-lg-10 col-xl-8">
+    <div class="col-12 shake-form-col">
         <div class="shake-page-head">
             <div class="shake-page-head-main">
                 <h1>Edit contract metadata</h1>
@@ -20,7 +20,7 @@
             </div>
             <div class="shake-page-head-actions">
                 <a href="{% url 'contract_detail' contract.pk %}" class="btn btn-outline-secondary">
-                    <i class="ti ti-arrow-left me-1"></i>Back to contract
+                    <i class="ti ti-arrow-left"></i>Back to contract
                 </a>
             </div>
         </div>
@@ -59,8 +59,8 @@
 
                     <div class="shake-form-actions">
                         <a href="{% url 'contract_detail' contract.pk %}" class="btn btn-outline-secondary">Cancel</a>
-                        <button type="submit" class="btn btn-primary px-4">
-                            <i class="ti ti-check me-1"></i>Save changes
+                        <button type="submit" class="btn btn-primary">
+                            <i class="ti ti-check" aria-hidden="true"></i>Save changes
                         </button>
                     </div>
                 </form>

@@ -122,7 +122,7 @@ class ContractMetadataForm(BootstrapFormMixin, forms.ModelForm):
             "expiration_date": "Expiration date",
         }
         widgets = {
-            "contract_number": forms.TextInput(attrs={"placeholder": "e.g., ATL0347N25"}),
+            "contract_number": forms.TextInput(attrs={"placeholder": "e.g., ATL0347N25", "class": "shake-input-mono"}),
             "trade_scope": forms.TextInput(
                 attrs={"placeholder": "e.g., NORTH AMERICA - ASIA (WB)"}
             ),
@@ -275,7 +275,7 @@ class CarrierProfileForm(BootstrapFormMixin, forms.ModelForm):
             "carrier_name": forms.TextInput(
                 attrs={"placeholder": "e.g., Ocean Network Express"}
             ),
-            "template_version": forms.TextInput(attrs={"placeholder": "e.g., v1.0"}),
+            "template_version": forms.TextInput(attrs={"placeholder": "e.g., v1.0", "class": "shake-input-mono"}),
         }
 
     def clean_carrier_code(self):
