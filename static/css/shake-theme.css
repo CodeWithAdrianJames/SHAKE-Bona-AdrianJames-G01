@@ -181,7 +181,7 @@
     --shake-ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
     --shake-rail-duration: 220ms;
     --shake-duration-micro: 180ms;   /* hover / focus lifts */
-    --shake-duration-enter: 560ms;   /* landing entrance and scroll reveals */
+    --shake-duration-enter: 560ms;   /* scroll reveals */
 
     /* --- Tabler token overrides --- */
     --tblr-font-sans-serif: var(--shake-font-ui);
@@ -2698,17 +2698,13 @@ html:has(.shake-landing) { scroll-behavior: smooth; }
 }
 
 /* ==========================================================================
-   18. Motion: landing entrance choreography, scroll reveals, micro-interactions.
+   18. Motion: hero dot sweep, scroll reveals, micro-interactions.
    Everything that moves is inside (prefers-reduced-motion: no-preference) and animates only
-   opacity and transform. Entrance keyframes omit their `to` step and use `backwards` fill, so each
-   element ends on its own resting style and hover transforms still apply afterwards.
-   Timeline (landing, from first paint):
-     0.05-1.15 s        hero document assembles, clusters .shake-node-g1 -> g8 (scale 0.55 -> 1)
-     0 ms               lockup fades in
-     80-320 ms          section links, left to right, 80 ms apart (992px+)
-     320 ms             Sign in + Create account
-     550 / 700 / 850 ms H1, lede, Get started (rise 14px -> 0)
-     1000 ms            proof items and the product preview
+   opacity and transform. Animations use `backwards` fill, so once they finish each element is back
+   on its own resting style and hover transforms still apply.
+   On load only the hero dot matrix moves: its twelve column bands (.shake-dot-col-1 -> 12, left to
+   right by cx) slide in from translateX(-18px) scale(0.75), 70 ms apart, between 0.05 s and 1.15 s.
+   The top bar, hero copy, proof row and product preview are static from first paint.
    Below the fold, [data-shake-reveal] blocks fade up once as they enter the viewport. The hidden
    state needs html.shake-reveal-armed, which shake-ui.js sets only when IntersectionObserver
    exists and motion is allowed, so without the script every block is simply visible.
@@ -2765,44 +2761,25 @@ html:has(.shake-landing) { scroll-behavior: smooth; }
     .shake-rail-link:hover,
     .shake-rail-link:focus-visible { transform: translateY(-1px); }
 
-    /* --- Hero document: eight clusters assemble into the resting illustration --- */
-    .shake-lp-art .shake-node-g1, .shake-lp-art .shake-node-g2, .shake-lp-art .shake-node-g3,
-    .shake-lp-art .shake-node-g4, .shake-lp-art .shake-node-g5, .shake-lp-art .shake-node-g6,
-    .shake-lp-art .shake-node-g7, .shake-lp-art .shake-node-g8 {
+    /* --- Hero dot matrix: twelve column bands sweep in from left to right (delay 50 + 70n ms,
+       330 ms each, so the last band settles at 1.15 s). Nothing else on the page animates on load. --- */
+    .shake-lp-art [class^="shake-dot-col-"] {
         transform-box: fill-box;
         transform-origin: 50% 50%;
-        animation: shake-lp-assemble 500ms var(--shake-ease-settle) backwards;
+        animation: shake-lp-sweep 330ms var(--shake-ease-settle) backwards;
     }
-    .shake-lp-art .shake-node-g1 { animation-delay: 50ms; }
-    .shake-lp-art .shake-node-g2 { animation-delay: 135ms; }
-    .shake-lp-art .shake-node-g3 { animation-delay: 220ms; }
-    .shake-lp-art .shake-node-g4 { animation-delay: 310ms; }
-    .shake-lp-art .shake-node-g5 { animation-delay: 395ms; }
-    .shake-lp-art .shake-node-g6 { animation-delay: 480ms; }
-    .shake-lp-art .shake-node-g7 { animation-delay: 565ms; }
-    .shake-lp-art .shake-node-g8 { animation-delay: 650ms; }
-
-    /* --- Top bar: the lockup only fades (the mark's strokes never move); links and CTAs settle down --- */
-    .shake-lp-nav .shake-lockup { animation: shake-lp-fade var(--shake-duration-enter) var(--shake-ease-settle) backwards; }
-    .shake-lp-nav-links a,
-    .shake-lp-nav-actions { animation: shake-lp-drop var(--shake-duration-enter) var(--shake-ease-settle) backwards; }
-    .shake-lp-nav-links a:nth-child(1) { animation-delay: 80ms; }
-    .shake-lp-nav-links a:nth-child(2) { animation-delay: 160ms; }
-    .shake-lp-nav-links a:nth-child(3) { animation-delay: 240ms; }
-    .shake-lp-nav-links a:nth-child(4) { animation-delay: 320ms; }
-    .shake-lp-nav-actions { animation-delay: 320ms; }
-
-    /* --- Hero copy cascade --- */
-    .shake-lp-display,
-    .shake-lp-lede,
-    .shake-lp-hero-cta,
-    .shake-lp-proof,
-    .shake-lp-shot { animation: shake-lp-rise var(--shake-duration-enter) var(--shake-ease-settle) backwards; }
-    .shake-lp-display { animation-delay: 550ms; }
-    .shake-lp-lede { animation-delay: 700ms; }
-    .shake-lp-hero-cta { animation-delay: 850ms; }
-    .shake-lp-proof,
-    .shake-lp-shot { animation-delay: 1000ms; }
+    .shake-lp-art .shake-dot-col-1  { animation-delay: 50ms; }
+    .shake-lp-art .shake-dot-col-2  { animation-delay: 120ms; }
+    .shake-lp-art .shake-dot-col-3  { animation-delay: 190ms; }
+    .shake-lp-art .shake-dot-col-4  { animation-delay: 260ms; }
+    .shake-lp-art .shake-dot-col-5  { animation-delay: 330ms; }
+    .shake-lp-art .shake-dot-col-6  { animation-delay: 400ms; }
+    .shake-lp-art .shake-dot-col-7  { animation-delay: 470ms; }
+    .shake-lp-art .shake-dot-col-8  { animation-delay: 540ms; }
+    .shake-lp-art .shake-dot-col-9  { animation-delay: 610ms; }
+    .shake-lp-art .shake-dot-col-10 { animation-delay: 680ms; }
+    .shake-lp-art .shake-dot-col-11 { animation-delay: 750ms; }
+    .shake-lp-art .shake-dot-col-12 { animation-delay: 820ms; }
 }
 
 /* --- Scroll reveal (screen only, so print never inherits a hidden block) --- */
@@ -2821,9 +2798,9 @@ html:has(.shake-landing) { scroll-behavior: smooth; }
     .shake-reveal-armed .shake-lp-steps > [data-shake-reveal]:nth-child(3).is-visible { animation-delay: 180ms; }
 }
 
-/* Each keyframe ends on the element's own resting style (no `to` step). */
-@keyframes shake-lp-assemble { from { opacity: 0; transform: scale(0.55); } }
-@keyframes shake-lp-fade     { from { opacity: 0; } }
-@keyframes shake-lp-drop     { from { opacity: 0; transform: translateY(-6px); } }
-@keyframes shake-lp-rise     { from { opacity: 0; transform: translateY(14px); } }
-@keyframes shake-lp-reveal   { from { opacity: 0; transform: translateY(16px); } }
+@keyframes shake-lp-sweep {
+    from { opacity: 0; transform: translateX(-18px) scale(0.75); }
+    to   { opacity: 1; transform: translateX(0) scale(1); }
+}
+/* The reveal ends on the element's own resting style (no `to` step). */
+@keyframes shake-lp-reveal { from { opacity: 0; transform: translateY(16px); } }
