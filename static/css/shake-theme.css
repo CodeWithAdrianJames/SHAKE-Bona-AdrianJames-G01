@@ -2698,7 +2698,7 @@ html:has(.shake-landing) { scroll-behavior: smooth; }
 }
 
 /* ==========================================================================
-   18. Motion: landing entrance choreography and micro-interactions.
+   18. Motion: landing entrance choreography, scroll reveals, micro-interactions.
    Everything that moves is inside (prefers-reduced-motion: no-preference) and animates only
    opacity and transform. Entrance keyframes omit their `to` step and use `backwards` fill, so each
    element ends on its own resting style and hover transforms still apply afterwards.
@@ -2709,6 +2709,9 @@ html:has(.shake-landing) { scroll-behavior: smooth; }
      320 ms             Sign in + Create account
      550 / 700 / 850 ms H1, lede, Get started (rise 14px -> 0)
      1000 ms            proof items and the product preview
+   Below the fold, [data-shake-reveal] blocks fade up once as they enter the viewport. The hidden
+   state needs html.shake-reveal-armed, which shake-ui.js sets only when IntersectionObserver
+   exists and motion is allowed, so without the script every block is simply visible.
    ========================================================================== */
 
 /* Hover / focus layers: the raised shadow and teal border live on a pseudo-element whose opacity
@@ -2802,8 +2805,25 @@ html:has(.shake-landing) { scroll-behavior: smooth; }
     .shake-lp-shot { animation-delay: 1000ms; }
 }
 
+/* --- Scroll reveal (screen only, so print never inherits a hidden block) --- */
+@media screen and (prefers-reduced-motion: no-preference) {
+    .shake-reveal-armed [data-shake-reveal]:not(.is-visible) { opacity: 0; }
+    .shake-reveal-armed [data-shake-reveal].is-visible { animation: shake-lp-reveal var(--shake-duration-enter) var(--shake-ease-settle) backwards; }
+}
+/* Cards that share a row arrive left to right; stacked cards reveal one by one as they scroll in. */
+@media screen and (prefers-reduced-motion: no-preference) and (min-width: 768px) and (max-width: 991.98px) {
+    .shake-reveal-armed .shake-lp-grid > [data-shake-reveal]:nth-child(2n).is-visible { animation-delay: 90ms; }
+}
+@media screen and (prefers-reduced-motion: no-preference) and (min-width: 992px) {
+    .shake-reveal-armed .shake-lp-grid > [data-shake-reveal]:nth-child(3n+2).is-visible,
+    .shake-reveal-armed .shake-lp-steps > [data-shake-reveal]:nth-child(2).is-visible { animation-delay: 90ms; }
+    .shake-reveal-armed .shake-lp-grid > [data-shake-reveal]:nth-child(3n).is-visible,
+    .shake-reveal-armed .shake-lp-steps > [data-shake-reveal]:nth-child(3).is-visible { animation-delay: 180ms; }
+}
+
 /* Each keyframe ends on the element's own resting style (no `to` step). */
 @keyframes shake-lp-assemble { from { opacity: 0; transform: scale(0.55); } }
 @keyframes shake-lp-fade     { from { opacity: 0; } }
 @keyframes shake-lp-drop     { from { opacity: 0; transform: translateY(-6px); } }
 @keyframes shake-lp-rise     { from { opacity: 0; transform: translateY(14px); } }
+@keyframes shake-lp-reveal   { from { opacity: 0; transform: translateY(16px); } }
