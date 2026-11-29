@@ -1803,6 +1803,79 @@ tr:hover .shake-lane .shake-copy,
 .shake-kv dd { margin: 0; text-align: right; color: var(--shake-ink); }
 
 /* ==========================================================================
+   14b. Contract list and contract detail
+   ========================================================================== */
+
+/* List cells */
+.shake-range { font-family: var(--shake-font-mono); font-size: var(--shake-text-sm); color: var(--shake-ink); }
+.shake-range-arrow { margin: 0 0.25rem; color: var(--shake-faint); font-family: var(--shake-font-ui); }
+.shake-strong-num { font-weight: 700; color: var(--shake-ink); }
+.shake-file-name { display: inline-flex; align-items: center; gap: 0.375rem; color: var(--shake-ink-2); }
+.shake-file-name .ti { color: var(--shake-icon); }
+.shake-diagnostic-cell { min-width: 16rem; white-space: normal; color: var(--shake-ink-2); }
+
+/* Disabled controls (archived, read-only contracts) */
+.btn.disabled, .btn:disabled { pointer-events: none; }
+.btn-outline-secondary.disabled { opacity: 1; color: var(--shake-faint); background: var(--shake-sunken); border-color: var(--shake-line); }
+.btn-outline-secondary.disabled .ti { color: var(--shake-faint); }
+
+/* Archived banner */
+.shake-banner {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    margin-bottom: 1.25rem;
+    padding: 0.75rem 1.25rem;
+    border: 1px solid var(--shake-teal-line);
+    border-radius: var(--shake-radius-well);
+    background: var(--shake-teal-tint);
+    font-size: var(--shake-text-md);
+    color: var(--shake-teal-deep);
+}
+.shake-banner .ti { font-size: 1.125rem; }
+.shake-banner strong { font-weight: 700; }
+
+/* Metadata strip details */
+.shake-meta-mono { font-family: var(--shake-font-mono); font-size: var(--shake-text-xs); }
+.shake-meta-cell-wide .shake-field-value { font-weight: 600; }
+
+/* Rate ledger: one row per rate, grouped visually by lane (first visible row of a lane carries the label). */
+.shake-rate-table .shake-lane-cell {
+    vertical-align: top;
+    border-bottom-width: 0;
+    border-inline-end: 1px solid var(--shake-line);
+    background: var(--shake-surface);
+}
+.shake-rate-row:not(.is-lane-first) > .shake-lane-cell > * { display: none; }
+.shake-rate-row.is-lane-first > td { box-shadow: inset 0 1px 0 var(--shake-line); }
+.shake-rate-table tbody > .shake-rate-row:first-child > td { box-shadow: none; }
+.shake-rate-row.is-review > td:not(.shake-lane-cell) { background: var(--shake-review-row); }
+.shake-rate-row.is-review > td:nth-child(2) { box-shadow: inset 3px 0 0 var(--shake-review-bar); }
+.shake-rate-row.is-review.is-lane-first > td:nth-child(2) { box-shadow: inset 3px 0 0 var(--shake-review-bar), inset 0 1px 0 var(--shake-line); }
+.table-hover > tbody > .shake-rate-row:hover > .shake-lane-cell { background: var(--shake-surface); }
+.shake-stitch {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-inline-start: 0.5rem;
+    padding: 0.0625rem 0.5rem;
+    border: 1px solid var(--shake-line-input);
+    border-radius: 999px;
+    background: var(--shake-surface);
+    font-size: var(--shake-text-xs);
+    font-weight: 600;
+    color: var(--shake-ink-3);
+    white-space: nowrap;
+}
+
+/* Arbitrary charge legs */
+.shake-leg { display: inline-flex; padding: 0.1875rem 0.625rem; border-radius: var(--shake-radius-chip); font-size: var(--shake-text-sm); font-weight: 700; white-space: nowrap; }
+.shake-leg-origin { background: var(--shake-teal-tint); color: var(--shake-teal-deep); }
+.shake-leg-destination { background: var(--shake-teal-tint-2); color: var(--shake-ink); }
+.btn-link-teal { box-shadow: none; }
+.shake-table-toolbar + .shake-empty { border-top: 1px solid var(--shake-line); }
+
+/* ==========================================================================
    15. Guest pages (sign in, register): mint brand panel | form column
    ========================================================================== */
 

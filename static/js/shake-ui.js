@@ -244,6 +244,15 @@
                     row.hidden = !match;
                     if (match) { shown += 1; }
                 });
+                // Lane grouping: the lane label shows on the first VISIBLE row of each lane, so it
+                // follows the filter instead of disappearing with a hidden first row.
+                var lastLane = null;
+                Array.prototype.forEach.call(rows, function (row) {
+                    var lane = row.getAttribute("data-lane");
+                    if (lane === null || row.hidden) { return; }
+                    row.classList.toggle("is-lane-first", lane !== lastLane);
+                    lastLane = lane;
+                });
                 if (counter) { counter.textContent = String(shown); }
                 if (noMatch) { noMatch.hidden = shown !== 0; }
                 if (reset) { reset.hidden = !(q || active.length); }
