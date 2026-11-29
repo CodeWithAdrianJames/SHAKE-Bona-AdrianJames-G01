@@ -1308,7 +1308,7 @@ h1 .font-mono-data, .h1 .font-mono-data { font-size: inherit; font-weight: 500; 
     margin-bottom: 1.5rem;
 }
 @media (max-width: 1199.98px) { .shake-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 575.98px)  { .shake-kpi-strip { grid-template-columns: 1fr; } }
+@media (max-width: 575.98px)  { .shake-kpi-strip { gap: 0.75rem; } .shake-kpi-strip .card-body { padding: 1rem; } }
 .shake-kpi-strip > .card { margin: 0; }
 .shake-kpi-strip .card-body { display: flex; flex-direction: column; gap: 0.375rem; padding: var(--shake-pad-y) var(--shake-pad-x) 1.5rem; }
 .shake-kpi-title { font-size: var(--shake-text-md); font-weight: 600; line-height: 1.25rem; color: var(--shake-ink-3); }
@@ -1689,7 +1689,121 @@ tr:hover .shake-lane .shake-copy,
 .shake-form-col-sm { max-width: 40rem; margin-inline: auto; }
 
 /* ==========================================================================
-   14. Guest pages (sign in, register): mint brand panel | form column
+   14. Dashboards: summary row, meters, recent-contracts list, schemas, engine
+   ========================================================================== */
+
+.shake-dash-top {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+    margin-bottom: 1.25rem;
+}
+@media (max-width: 1199.98px) {
+    .shake-dash-top { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .shake-dash-top > .shake-cta-tide { grid-column: 1 / -1; }
+}
+@media (max-width: 575.98px) { .shake-dash-top { grid-template-columns: 1fr; } }
+.shake-dash-top > .card { margin: 0; min-height: 11.75rem; }
+.shake-dash-top .card-body { display: flex; flex-direction: column; gap: 0.25rem; padding: 1.5rem var(--shake-pad-x); }
+.shake-card-row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 2.25rem; }
+.shake-hero-figure { display: flex; align-items: center; gap: 0.875rem; margin-top: auto; }
+.shake-kpi-figure-xl { font-size: var(--shake-text-3xl); line-height: 3rem; }
+.shake-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.625rem;
+    border-radius: 999px;
+    border: 1px solid var(--shake-line);
+    background: var(--shake-surface);
+    font-size: var(--shake-text-sm);
+    font-weight: 700;
+    color: var(--shake-teal-deep);
+    white-space: nowrap;
+}
+.shake-attention-title { margin: 0.75rem 0 0.25rem; font-size: var(--shake-text-xl); line-height: 1.75rem; font-weight: 700; }
+.shake-attention-file { font-weight: 500; color: var(--shake-ink-2); }
+.shake-cta-title { margin: 0 0 0.375rem; font-size: var(--shake-text-lg); line-height: 1.5rem; font-weight: 700; color: var(--shake-on-teal); }
+.shake-cta-text { margin: 0 0 1.25rem; max-width: 20rem; font-size: var(--shake-text-md); color: var(--shake-on-teal-muted); }
+
+/* Meters: three cells in one card, each with a segmented bar and a dot legend. */
+.shake-meters {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+}
+.shake-meter { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; padding: 1.25rem var(--shake-pad-x) 1.125rem; }
+.shake-meter + .shake-meter { border-inline-start: 1px solid var(--shake-line); }
+@media (max-width: 767.98px) {
+    .shake-meters { grid-template-columns: 1fr; }
+    .shake-meter + .shake-meter { border-inline-start: 0; border-top: 1px solid var(--shake-line); }
+}
+.shake-meter-figure { display: flex; align-items: baseline; gap: 0.625rem; }
+.shake-meter-unit { font-size: var(--shake-text-base); color: var(--shake-muted); }
+.shake-meter-bar { display: flex; gap: 0.25rem; height: 0.375rem; margin: 0.625rem 0 0.75rem; border-radius: 999px; background: var(--shake-track); overflow: hidden; }
+.shake-meter-bar:has(.shake-meter-seg) { background: transparent; }
+.shake-meter-seg { flex: 0 1 auto; min-width: 0.375rem; border-radius: 999px; }
+.shake-meter-legend { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin: 0; padding: 0; list-style: none; font-size: var(--shake-text-sm); color: var(--shake-muted); }
+.shake-meter-legend li { display: inline-flex; align-items: center; gap: 0.375rem; }
+.shake-dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; flex-shrink: 0; }
+.shake-tone-teal    { background: var(--shake-teal); }
+.shake-tone-mint    { background: var(--shake-mint); }
+.shake-tone-danger  { background: var(--shake-danger); }
+.shake-tone-neutral { background: var(--shake-track); }
+/* Segment widths in steps of 5% (the dashboard view rounds each share). */
+.shake-pct-5 { flex-basis: 5%; }   .shake-pct-10 { flex-basis: 10%; } .shake-pct-15 { flex-basis: 15%; } .shake-pct-20 { flex-basis: 20%; }
+.shake-pct-25 { flex-basis: 25%; } .shake-pct-30 { flex-basis: 30%; } .shake-pct-35 { flex-basis: 35%; } .shake-pct-40 { flex-basis: 40%; }
+.shake-pct-45 { flex-basis: 45%; } .shake-pct-50 { flex-basis: 50%; } .shake-pct-55 { flex-basis: 55%; } .shake-pct-60 { flex-basis: 60%; }
+.shake-pct-65 { flex-basis: 65%; } .shake-pct-70 { flex-basis: 70%; } .shake-pct-75 { flex-basis: 75%; } .shake-pct-80 { flex-basis: 80%; }
+.shake-pct-85 { flex-basis: 85%; } .shake-pct-90 { flex-basis: 90%; } .shake-pct-95 { flex-basis: 95%; } .shake-pct-100 { flex-basis: 100%; }
+
+/* Recent contracts list (encoder dashboard) */
+.shake-doc-list { list-style: none; margin: 0; padding: 0 var(--shake-pad-x) 0.5rem; }
+.shake-doc-day { padding: 0.25rem 0 0.5rem; font-size: var(--shake-text-sm); color: var(--shake-muted); }
+.shake-doc-row {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr) auto 6.5rem 5.5rem 3rem 2rem;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    padding: 0.75rem 0;
+}
+.shake-doc-row + .shake-doc-row { border-top: 1px solid var(--shake-line-soft); }
+.shake-doc-main { display: flex; flex-direction: column; min-width: 0; }
+.shake-doc-file { display: block; font-size: var(--shake-text-md); color: var(--shake-muted); }
+.shake-doc-count { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.25rem; }
+.shake-doc-count-num { font-weight: 700; color: var(--shake-ink); font-variant-numeric: tabular-nums; }
+.shake-doc-count-sub { font-size: var(--shake-text-sm); color: var(--shake-muted); white-space: nowrap; }
+.shake-doc-time { font-family: var(--shake-font-mono); font-size: var(--shake-text-sm); color: var(--shake-faint); text-align: right; }
+.shake-doc-action { display: flex; justify-content: flex-end; }
+@media (max-width: 767.98px) {
+    .shake-doc-row { grid-template-columns: 2.5rem minmax(0, 1fr) auto; }
+    .shake-doc-carrier, .shake-doc-time { display: none; }
+    .shake-doc-status { grid-column: 2; }
+    .shake-doc-count { grid-column: 3; grid-row: 1; }
+    .shake-doc-action { grid-column: 3; grid-row: 2; }
+}
+
+/* Output schemas */
+.shake-schema-list { list-style: none; margin: 0 var(--shake-pad-x); padding: 0; }
+.shake-schema-list li { display: flex; align-items: center; gap: 0.875rem; padding: 0.875rem 0; }
+.shake-schema-list li + li { border-top: 1px solid var(--shake-line-soft); }
+.shake-schema-list .shake-mini-main { min-width: 0; flex: 1 1 auto; }
+.shake-schema-list .shake-mini-title { display: block; font-weight: 600; color: var(--shake-ink); }
+.shake-schema-list .shake-mini-sub { display: block; font-size: var(--shake-text-sm); color: var(--shake-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shake-schema-ext { font-family: var(--shake-font-mono); font-size: var(--shake-text-sm); color: var(--shake-muted); }
+.shake-carrier-profiles { display: flex; flex-direction: column; gap: 0.75rem; margin: 0 var(--shake-pad-x); padding: 1rem 0 1.5rem; border-top: 1px solid var(--shake-line); }
+.shake-chip-lg { padding: 0.25rem 0.625rem; font-size: var(--shake-text-xs); font-weight: 600; }
+
+/* Offline engine card */
+.shake-engine { display: flex; gap: 0.75rem; padding-bottom: 1rem; }
+.shake-engine .shake-cell-title { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; }
+.shake-kv { margin: 0; }
+.shake-kv > div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.625rem 0; border-top: 1px solid var(--shake-line-soft); font-size: var(--shake-text-md); }
+.shake-kv dt { font-weight: 500; color: var(--shake-muted); }
+.shake-kv dd { margin: 0; text-align: right; color: var(--shake-ink); }
+
+/* ==========================================================================
+   15. Guest pages (sign in, register): mint brand panel | form column
    ========================================================================== */
 
 .shake-auth { display: flex; min-height: 100vh; }

@@ -118,6 +118,26 @@ def role_required(required_role, return_403: bool = False):
     return decorator
 
 
+def build_segments(parts):
+    """
+    Turn ``[(label, count, tone), ...]`` into progress-bar segments for the dashboard meters.
+
+    Each segment carries ``pct``, its share of the total rounded to the nearest 5 (cumulative
+    rounding, so the shares always add up to exactly 100 when there is any data). Templates map
+    ``pct`` to a ``shake-pct-<n>`` width class, so no inline ``style`` attribute is needed.
+    """
+    total = sum(count for _, count, _ in parts)
+    segments = []
+    running = 0
+    previous_edge = 0
+    for label, count, tone in parts:
+        running += count
+        edge = int(round(running * 20 / total)) * 5 if total else 0
+        segments.append({"label": label, "count": count, "tone": tone, "pct": edge - previous_edge})
+        previous_edge = edge
+    return segments
+
+
 class DashboardRedirectView(LoginRequiredMixin, RedirectView):
     """
     Root workspace entry point (`/`).
@@ -198,6 +218,10 @@ class AdminDashboardView(RoleRequiredMixin, TemplateView):
                 "recent_exports": recent_exports,
                 "engine_status": {
                     "name": "OpenDataLoader AST Engine v2.4",
+                    "engine_name": "OpenDataLoader AST Engine",
+                    "version": "v2.4",
+                    "summary": "100% offline, air-gapped execution; no external LLM or cloud OCR calls.",
+                    "latency_label": "< 1.8 s per 50-page PDF",
                     "mode": "100% Offline Air-Gapped Execution",
                     "status_label": "Operational & Ready",
                     "latency_target": "< 1.8s / 50-page PDF",
@@ -235,6 +259,53 @@ class EncoderDashboardView(RoleRequiredMixin, TemplateView):
         ).count()
         exports_generated_count = ExportRecord.objects.filter(user=user).count()
 
+        # Presentation-only breakdowns for the dashboard meters (read-only aggregates).
+        batch_status_counts = dict(
+            BatchUpload.objects.filter(user=user)
+            .values_list("status")
+            .annotate(n=Count("pk"))
+        )
+        batches_failed = batch_status_counts.get(BatchUpload.Status.FAILED, 0) + batch_status_counts.get(
+            BatchUpload.Status.CANCELLED, 0
+        )
+        batches_processed = batch_status_counts.get(BatchUpload.Status.COMPLETED, 0)
+        batches_in_progress = max(user_batches_count - batches_failed - batches_processed, 0)
+        archived_contracts_count = ContractMetadata.objects.filter(
+            document__batch__user=user, document__status=DocumentFile.Status.ARCHIVED
+        ).count()
+        export_format_counts = dict(
+            ExportRecord.objects.filter(user=user)
+            .values_list("export_format")
+            .annotate(n=Count("pk"))
+        )
+        failed_documents = DocumentFile.objects.filter(
+            batch__user=user, status=DocumentFile.Status.FAILED
+        )
+        failed_documents_count = failed_documents.count()
+        latest_failed_document = (
+            failed_documents.prefetch_related("jobs").order_by("-uploaded_at").first()
+        )
+        batch_segments = build_segments(
+            [
+                ("Processed", batches_processed, "teal"),
+                ("In progress", batches_in_progress, "mint"),
+                ("Failed", batches_failed, "danger"),
+            ]
+        )
+        contract_segments = build_segments(
+            [
+                ("Extracted", extracted_contracts_count - archived_contracts_count, "teal"),
+                ("Archived", archived_contracts_count, "neutral"),
+            ]
+        )
+        export_segments = build_segments(
+            [
+                ("XLSX", export_format_counts.get(ExportRecord.ExportFormat.XLSX, 0), "teal"),
+                ("CSV", export_format_counts.get(ExportRecord.ExportFormat.CSV, 0), "mint"),
+                ("JSON", export_format_counts.get(ExportRecord.ExportFormat.JSON, 0), "neutral"),
+            ]
+        )
+
         recent_documents = list(
             DocumentFile.objects.filter(batch__user=user)
             .select_related("batch", "contract_metadata", "contract_metadata__carrier")
@@ -253,9 +324,8 @@ class EncoderDashboardView(RoleRequiredMixin, TemplateView):
             {
                 "title": "Unified Excel Workbook",
                 "extension": ".xlsx",
-                "icon": "bi-file-earmark-excel-fill",
-                "accent_class": "text-success",
-                "badge_class": "bg-success-subtle text-success border border-success-subtle",
+                "icon": "ti-file-spreadsheet",
+                "summary": "3 normalized tabs",
                 "sheets_or_structure": "3 Normalized Tabs: Rates, Origin_Arbitraries, Destination_Arbitraries",
                 "description": (
                     "Normalized multi-sheet workbook with validated currency codes "
@@ -265,9 +335,8 @@ class EncoderDashboardView(RoleRequiredMixin, TemplateView):
             {
                 "title": "Flattened Relational Feed",
                 "extension": ".csv",
-                "icon": "bi-filetype-csv",
-                "accent_class": "text-primary",
-                "badge_class": "bg-primary-subtle text-primary border border-primary-subtle",
+                "icon": "ti-file-text",
+                "summary": "UTF-8 · canonical rate columns",
                 "sheets_or_structure": "UTF-8 Delimited • Canonical Rate Columns per Trade Lane Row",
                 "description": (
                     "Denormalized flat file engineered for direct bulk ingestion into TMS/ERP rate "
@@ -277,9 +346,8 @@ class EncoderDashboardView(RoleRequiredMixin, TemplateView):
             {
                 "title": "Canonical Document AST",
                 "extension": ".json",
-                "icon": "bi-filetype-json",
-                "accent_class": "text-warning-emphasis",
-                "badge_class": "bg-warning-subtle text-warning-emphasis border border-warning-subtle",
+                "icon": "ti-braces",
+                "summary": "Rates & arbitrary charges",
                 "sheets_or_structure": "Hierarchical JSON Schema • Rates & Arbitrary Sections",
                 "description": (
                     "Complete structured contract payload preserving carrier metadata, "
@@ -298,6 +366,12 @@ class EncoderDashboardView(RoleRequiredMixin, TemplateView):
                 "recent_documents": recent_documents,
                 "active_carriers": active_carriers,
                 "output_schemas": output_schemas,
+                "archived_contracts_count": archived_contracts_count,
+                "failed_documents_count": failed_documents_count,
+                "latest_failed_document": latest_failed_document,
+                "batch_segments": batch_segments,
+                "contract_segments": contract_segments,
+                "export_segments": export_segments,
             }
         )
         return context

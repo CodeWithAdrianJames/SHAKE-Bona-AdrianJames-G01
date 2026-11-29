@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}SHAKE — Operations admin dashboard{% endblock %}
+{% block title %}SHAKE — Operations admin{% endblock %}
 
 {% block breadcrumb %}
     <li class="breadcrumb-item">Administration</li>
@@ -10,7 +10,6 @@
 {% block messages %}{% endblock %}
 
 {% block content %}
-<!-- Page header -->
 <div class="shake-page-head">
     <div class="shake-page-head-main">
         <h1>Operations Admin Control Center</h1>
@@ -18,7 +17,7 @@
     </div>
     <div class="shake-page-head-actions">
         <a href="{% url 'contract_upload' %}" class="btn btn-primary">
-            <i class="ti ti-file-upload me-1"></i>Upload PDF
+            <i class="ti ti-file-upload" aria-hidden="true"></i>Upload PDF
         </a>
     </div>
 </div>
@@ -27,41 +26,39 @@
 <!-- Tier 1: KPI strip -->
 <section class="shake-kpi-strip" aria-label="System metrics">
     <div class="card shake-hero">
-        {% include "partials/shake_mark.html" with tone="hull" extra_class="shake-hero-mark" %}
         <div class="card-body">
-            <span class="shake-label">Rate rows settled, system-wide</span>
+            <span class="shake-kpi-title">Rate rows settled, system-wide</span>
             <span class="shake-kpi-figure">{{ total_rate_rows_count }}</span>
             <span class="shake-kpi-caption">+ {{ total_arb_rows_count }} arbitrary charge{{ total_arb_rows_count|pluralize }} &middot; {{ total_exports_count }} export{{ total_exports_count|pluralize }} logged</span>
         </div>
     </div>
     <div class="card shake-kpi">
         <div class="card-body">
-            <span class="shake-label">Total users</span>
+            <span class="shake-kpi-title">Total users</span>
             <span class="shake-kpi-figure">{{ total_users_count }}</span>
             <span class="shake-kpi-caption">{{ admin_users_count }} Admin &middot; {{ encoder_users_count }} Encoder</span>
         </div>
     </div>
     <div class="card shake-kpi">
         <div class="card-body">
-            <span class="shake-label">Extracted contracts</span>
+            <span class="shake-kpi-title">Extracted contracts</span>
             <span class="shake-kpi-figure">{{ extracted_contracts_count }}</span>
             <span class="shake-kpi-caption">from {{ total_batches_count }} ingestion batch{{ total_batches_count|pluralize:"es" }}</span>
         </div>
     </div>
     <div class="card shake-kpi">
         <div class="card-body">
-            <span class="shake-label">Active carriers</span>
+            <span class="shake-kpi-title">Active carriers</span>
             <span class="shake-kpi-figure">{{ active_carriers_count }}</span>
             <span class="shake-kpi-caption">of {{ carrier_profiles|length }} registered profile{{ carrier_profiles|length|pluralize }}</span>
         </div>
     </div>
 </section>
 
-<!-- Tier 2: operational split (8 / 4) -->
+<!-- Tier 2: recent contracts + user roster (8) | engine, carriers, exports (4) -->
 <div class="row g-4">
-    <div class="col-12 col-lg-8">
+    <div class="col-12 col-xl-8">
         <div class="d-flex flex-column gap-4">
-            <!-- Recent contract activity (processing jobs) -->
             <div class="card">
                 <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
                     <div>
@@ -87,22 +84,22 @@
                             <tr>
                                 <td>
                                     {% if job.document.contract_metadata %}
-                                        <a href="{% url 'contract_detail' job.document.contract_metadata.pk %}" class="font-mono-data text-decoration-none">{{ job.document.contract_metadata.contract_number }}</a>
+                                        <a href="{% url 'contract_detail' job.document.contract_metadata.pk %}" class="shake-id-link">{{ job.document.contract_metadata.contract_number }}</a>
                                     {% else %}
-                                        <span class="shake-secondary">Not extracted</span>
+                                        <span class="shake-faint">Not extracted</span>
                                     {% endif %}
-                                    <div class="shake-secondary text-truncate shake-truncate" title="{{ job.document.original_file_name }}">{{ job.document.original_file_name }}</div>
+                                    <span class="shake-cell-sub text-truncate shake-truncate" title="{{ job.document.original_file_name }}"><i class="ti ti-file-text" aria-hidden="true"></i>{{ job.document.original_file_name }}</span>
                                 </td>
                                 <td>
                                     {% if job.document.contract_metadata %}
-                                        <span class="shake-chip shake-chip-carrier">{{ job.document.contract_metadata.carrier.carrier_code }}</span>
+                                        <span class="shake-chip shake-chip-carrier" title="{{ job.document.contract_metadata.carrier.carrier_name }}">{{ job.document.contract_metadata.carrier.carrier_code }}</span>
                                     {% else %}
-                                        <span class="shake-secondary">—</span>
+                                        <span class="shake-faint">&mdash;</span>
                                     {% endif %}
                                 </td>
-                                <td class="shake-secondary">{{ job.document.batch.user.username }}</td>
+                                <td class="font-mono-data">{{ job.document.batch.user.username }}</td>
                                 <td>{% include "includes/status_badge.html" with status=job.status %}</td>
-                                <td class="text-end shake-secondary text-nowrap shake-num">{{ job.started_at|date:"Y-m-d H:i" }}</td>
+                                <td class="text-end font-mono-data text-nowrap">{{ job.started_at|date:"Y-m-d H:i" }}</td>
                             </tr>
                             {% endfor %}
                         </tbody>
@@ -113,7 +110,6 @@
                 {% endif %}
             </div>
 
-            <!-- Users roster -->
             <div id="user-roster" class="card">
                 <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
                     <div>
@@ -126,8 +122,7 @@
                     <table class="table table-vcenter card-table table-hover">
                         <thead>
                             <tr>
-                                <th scope="col">User</th>
-                                <th scope="col">Work email</th>
+                                <th scope="col">User &middot; work email</th>
                                 <th scope="col">Department</th>
                                 <th scope="col" class="text-end">Batches</th>
                                 <th scope="col">Role</th>
@@ -138,20 +133,19 @@
                             {% for member in registered_users %}
                             <tr>
                                 <td>
-                                    <div class="d-flex align-items-center gap-2">
+                                    <div class="d-flex align-items-center gap-3">
                                         {% if member.profile_photo %}
-                                            <img src="{{ member.profile_photo.url }}" alt="{{ member.username }}" class="shake-avatar shake-avatar-sm">
+                                            <img src="{{ member.profile_photo.url }}" alt="" class="shake-avatar shake-avatar-sm">
                                         {% else %}
-                                            <span class="shake-avatar-fallback shake-avatar-sm">{{ member.initials }}</span>
+                                            <span class="shake-avatar-fallback shake-avatar-sm" aria-hidden="true">{{ member.initials }}</span>
                                         {% endif %}
                                         <div class="min-w-0">
-                                            <div class="fw-semibold text-nowrap">{{ member.full_name_or_username }}</div>
-                                            <div class="shake-secondary">{{ member.username }}</div>
+                                            <span class="shake-cell-title text-nowrap">{{ member.full_name_or_username }}</span>
+                                            <span class="shake-cell-sub"><span class="font-mono-data">{{ member.username }}</span> &middot; {% if member.email %}<a href="mailto:{{ member.email }}" class="text-reset">{{ member.email }}</a>{% else %}&mdash;{% endif %}</span>
                                         </div>
                                     </div>
                                 </td>
-                                <td><a href="mailto:{{ member.email }}" class="text-decoration-none">{{ member.email|default:"—" }}</a></td>
-                                <td class="shake-secondary">{{ member.department|default:"Unassigned" }}</td>
+                                <td>{% if member.department %}{{ member.department }}{% else %}<span class="shake-faint">Unassigned</span>{% endif %}</td>
                                 <td class="text-end shake-num">{{ member.batch_count }}</td>
                                 <td>
                                     <span class="badge {% if member.role == 'ADMIN' %}badge-role-admin{% else %}badge-role-encoder{% endif %}">{{ member.get_role_display }}</span>
@@ -165,7 +159,7 @@
                                 </td>
                             </tr>
                             {% empty %}
-                            <tr><td colspan="6">{% include "partials/empty_state.html" with title="No registered users" compact=True %}</td></tr>
+                            <tr><td colspan="5">{% include "partials/empty_state.html" with title="No registered users" compact=True %}</td></tr>
                             {% endfor %}
                         </tbody>
                     </table>
@@ -174,26 +168,29 @@
         </div>
     </div>
 
-    <!-- Side rail: quick actions, engine health, carriers, exports -->
-    <div class="col-12 col-lg-4">
+    <div class="col-12 col-xl-4">
         <div class="shake-side-stack">
-            <div id="engine-health" class="card shake-side-card">
-                <div class="card-header">
+            <div id="engine-health" class="card">
+                <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
                     <h2 class="mb-0">Offline engine</h2>
+                    <span class="shake-pill shake-pill-verified">{{ engine_status.status_label }}</span>
                 </div>
-                <ul class="shake-mini-list">
-                    <li>
-                        <span class="shake-mini-main">
-                            <span class="shake-mini-title">{{ engine_status.name }}</span>
-                            <span class="shake-secondary d-block">{{ engine_status.mode }}; no external LLM or cloud OCR calls</span>
-                        </span>
-                    </li>
-                    <li><span class="shake-mini-main shake-secondary">Status</span><span class="shake-mini-end">{{ engine_status.status_label }}</span></li>
-                    <li><span class="shake-mini-main shake-secondary">Latency target</span><span class="shake-mini-end">{{ engine_status.latency_target }}</span></li>
-                </ul>
+                <div class="card-body">
+                    <div class="shake-engine">
+                        <span class="shake-icon-well shake-icon-well-sm shake-icon-well-neutral" aria-hidden="true"><i class="ti ti-cpu"></i></span>
+                        <div class="min-w-0">
+                            <div class="shake-cell-title">{{ engine_status.engine_name }} <span class="shake-chip shake-chip-muted">{{ engine_status.version }}</span></div>
+                            <p class="shake-secondary mb-0">{{ engine_status.summary }}</p>
+                        </div>
+                    </div>
+                    <dl class="shake-kv">
+                        <div><dt>Status</dt><dd>{{ engine_status.status_label }}</dd></div>
+                        <div><dt>Latency target</dt><dd>{{ engine_status.latency_label }}</dd></div>
+                    </dl>
+                </div>
             </div>
 
-            <div id="carrier-parsers" class="card shake-side-card">
+            <div id="carrier-parsers" class="card">
                 <div class="card-header d-flex justify-content-between align-items-center gap-2">
                     <h2 class="mb-0">Carrier registry</h2>
                     <a href="{% url 'carrier_list' %}" class="shake-card-link">Manage carriers<i class="ti ti-arrow-right" aria-hidden="true"></i></a>
@@ -202,12 +199,11 @@
                 <ul class="shake-mini-list">
                     {% for carrier in carrier_profiles %}
                     <li>
-                        <span class="shake-chip shake-chip-carrier">{{ carrier.carrier_code }}</span>
+                        <span class="shake-chip shake-chip-carrier shake-chip-lg">{{ carrier.carrier_code }}</span>
                         <span class="shake-mini-main">
                             <span class="shake-mini-title">{{ carrier.carrier_name }}</span>
-                            <span class="shake-mini-sub"><code>{{ carrier.template_version }}</code>{% if not carrier.is_active %} &middot; inactive{% endif %}</span>
+                            <span class="shake-mini-sub">Template <span class="font-mono-data">{{ carrier.template_version }}</span> &middot; {{ carrier.contract_count }} contract{{ carrier.contract_count|pluralize }}{% if not carrier.is_active %} &middot; inactive{% endif %}</span>
                         </span>
-                        <span class="shake-mini-end">{{ carrier.contract_count }}</span>
                     </li>
                     {% endfor %}
                 </ul>
@@ -216,7 +212,7 @@
                 {% endif %}
             </div>
 
-            <div class="card shake-side-card">
+            <div class="card">
                 <div class="card-header d-flex justify-content-between align-items-center gap-2">
                     <h2 class="mb-0">Recent exports</h2>
                     <span class="shake-count"><strong>{{ total_exports_count }}</strong> logged</span>
@@ -225,12 +221,12 @@
                 <ul class="shake-mini-list">
                     {% for exp in recent_exports %}
                     <li>
-                        <span class="shake-chip shake-chip-format">{{ exp.export_format }}</span>
+                        <span class="shake-chip shake-chip-format shake-chip-lg">{{ exp.export_format }}</span>
                         <span class="shake-mini-main">
-                            <a href="{% url 'contract_detail' exp.contract.pk %}" class="shake-mini-title font-mono-data text-decoration-none">{{ exp.contract.contract_number }}</a>
-                            <span class="shake-mini-sub">{{ exp.user.username }}</span>
+                            <a href="{% url 'contract_detail' exp.contract.pk %}" class="shake-mini-title font-mono-data text-reset">{{ exp.contract.contract_number }}</a>
+                            <span class="shake-mini-sub font-mono-data">{{ exp.user.username }}</span>
                         </span>
-                        <span class="shake-mini-end">{{ exp.exported_at|date:"m-d H:i" }}</span>
+                        <span class="shake-mini-end font-mono-data">{{ exp.exported_at|date:"m-d H:i" }}</span>
                     </li>
                     {% endfor %}
                 </ul>
