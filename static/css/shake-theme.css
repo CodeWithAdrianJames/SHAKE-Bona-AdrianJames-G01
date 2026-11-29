@@ -135,6 +135,8 @@
     --shake-shadow-raised: 0 1px 2px rgba(var(--shake-ink-rgb), 0.05), 0 6px 16px -8px rgba(var(--shake-ink-rgb), 0.14);
     --shake-shadow-menu: 0 10px 28px -8px rgba(var(--shake-ink-rgb), 0.18);
     --shake-shadow-primary: 0 6px 14px -6px rgba(var(--shake-teal-rgb), 0.55);
+    --shake-shadow-primary-lift: 0 10px 20px -8px rgba(var(--shake-teal-rgb), 0.6);
+    --shake-shadow-lift: 0 2px 4px rgba(var(--shake-ink-rgb), 0.04), 0 16px 30px -16px rgba(var(--shake-ink-rgb), 0.2);
     --shake-shadow-cta: 0 14px 30px -16px rgba(var(--shake-teal-rgb), 0.7);
     --shake-shadow-overlay: 16px 0 40px -12px rgba(var(--shake-ink-rgb), 0.22);
     --shake-scrim: rgba(var(--shake-ink-rgb), 0.14);
@@ -178,6 +180,7 @@
     --shake-rail-overlay: 248px;
     --shake-ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
     --shake-rail-duration: 220ms;
+    --shake-duration-micro: 180ms;   /* hover / focus lifts */
 
     /* --- Tabler token overrides --- */
     --tblr-font-sans-serif: var(--shake-font-ui);
@@ -2691,4 +2694,62 @@ html:has(.shake-landing) { scroll-behavior: smooth; }
     .shake-has-rail .page-wrapper,
     .shake-has-rail .page-wrapper::after { transition: none !important; animation: none !important; }
     html:has(.shake-landing) { scroll-behavior: auto; }
+}
+
+/* ==========================================================================
+   18. Motion: micro-interactions.
+   Everything that moves is inside (prefers-reduced-motion: no-preference) and animates only
+   opacity and transform.
+   ========================================================================== */
+
+/* Hover / focus layers: the raised shadow and teal border live on a pseudo-element whose opacity
+   changes, so the shift is compositor-only. Without motion they swap instantly. */
+.shake-lp-card { position: relative; }
+.shake-lp-card::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border: 1px solid var(--shake-teal-line);
+    border-radius: inherit;
+    box-shadow: var(--shake-shadow-lift);
+    pointer-events: none;
+    opacity: 0;
+}
+.shake-lp-card:hover::after,
+.shake-lp-card:focus-within::after { opacity: 1; }
+
+.shake-landing .btn { position: relative; }
+.shake-landing .btn::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    box-shadow: var(--shake-shadow-raised);
+    pointer-events: none;
+    opacity: 0;
+}
+.shake-landing .btn-primary::after { box-shadow: var(--shake-shadow-primary-lift); }
+.shake-landing .btn:hover::after,
+.shake-landing .btn:focus-visible::after { opacity: 1; }
+
+@media (prefers-reduced-motion: no-preference) {
+    /* --- Micro-interactions (180ms): landing buttons, feature / export cards, sidebar links --- */
+    .shake-landing .btn,
+    .shake-lp-card { transition: transform var(--shake-duration-micro) var(--shake-ease-settle); }
+    .shake-landing .btn::after,
+    .shake-lp-card::after { transition: opacity var(--shake-duration-micro) var(--shake-ease-settle); }
+    .shake-landing .btn:hover,
+    .shake-landing .btn:focus-visible,
+    .shake-lp-card:hover,
+    .shake-lp-card:focus-within { transform: translateY(-1px); }
+    .shake-landing .btn:active { transform: translateY(0); }
+
+    /* Sidebar links keep their existing color / background / margin transitions and add the lift. */
+    .shake-rail-link {
+        transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease,
+                    margin var(--shake-rail-duration) var(--shake-ease-settle),
+                    transform var(--shake-duration-micro) var(--shake-ease-settle);
+    }
+    .shake-rail-link:hover,
+    .shake-rail-link:focus-visible { transform: translateY(-1px); }
 }
