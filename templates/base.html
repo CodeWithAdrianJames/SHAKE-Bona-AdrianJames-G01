@@ -130,8 +130,8 @@
                         <span class="shake-user-greet">Hi, {{ user.first_name|default:user.username }}</span>
                         <span class="shake-user-role">{{ user.get_role_display }}</span>
                     </span>
-                    {% if user.profile_photo %}
-                        <img src="{{ user.profile_photo.url }}" alt="" class="shake-avatar">
+                    {% if user.avatar_url %}
+                        <img src="{{ user.avatar_url }}" alt="" class="shake-avatar">
                     {% else %}
                         <span class="shake-avatar-fallback" aria-hidden="true">{{ user.initials }}</span>
                     {% endif %}

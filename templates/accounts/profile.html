@@ -30,8 +30,8 @@
     <!-- Identity card (teal gradient) -->
     <section class="card shake-cta-tide shake-on-gradient shake-identity" aria-label="Your identity">
         <div class="shake-identity-main">
-            {% if user.profile_photo %}
-                <img src="{{ user.profile_photo.url }}" alt="" class="shake-avatar shake-avatar-xl">
+            {% if user.avatar_url %}
+                <img src="{{ user.avatar_url }}" alt="" class="shake-avatar shake-avatar-xl">
             {% else %}
                 <span class="shake-avatar-fallback shake-avatar-xl shake-identity-avatar" aria-hidden="true">{{ user.initials }}</span>
             {% endif %}

@@ -31,8 +31,8 @@
                 <!-- Current identity (read-only username and role) -->
                 <div class="shake-form-identity">
                     <div class="d-flex align-items-center gap-3 min-w-0">
-                        {% if user.profile_photo %}
-                            <img src="{{ user.profile_photo.url }}" alt="" class="shake-avatar shake-avatar-lg">
+                        {% if user.avatar_url %}
+                            <img src="{{ user.avatar_url }}" alt="" class="shake-avatar shake-avatar-lg">
                         {% else %}
                             <span class="shake-avatar-fallback shake-avatar-lg" aria-hidden="true">{{ user.initials }}</span>
                         {% endif %}
@@ -80,8 +80,8 @@
                     <fieldset class="shake-form-block">
                         <legend class="shake-form-block-title">Avatar</legend>
                         <div class="shake-avatar-row">
-                            {% if user.profile_photo %}
-                                <img src="{{ user.profile_photo.url }}" alt="" class="shake-avatar shake-avatar-lg">
+                            {% if user.avatar_url %}
+                                <img src="{{ user.avatar_url }}" alt="" class="shake-avatar shake-avatar-lg">
                             {% else %}
                                 <span class="shake-avatar-fallback shake-avatar-lg" aria-hidden="true">{{ user.initials }}</span>
                             {% endif %}

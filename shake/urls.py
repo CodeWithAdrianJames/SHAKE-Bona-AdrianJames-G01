@@ -18,8 +18,8 @@ urlpatterns = [
     path('', include('dashboard.urls')),
 ]
 
-if settings.DEBUG:
-    # Serve only profile avatars from MEDIA_ROOT during development. Uploaded
+if settings.SHAKE_SERVE_PROFILE_PHOTOS:
+    # Serve only profile avatars from MEDIA_ROOT during development (DEBUG). Uploaded
     # contract PDFs (media/contracts/pdfs/) and generated exports
     # (media/contracts/exports/) are confidential and are never exposed as
     # unauthenticated static files; exports are streamed by the ownership-scoped

@@ -234,6 +234,11 @@ STORAGES = {
     },
 }
 
+# Profile avatars under MEDIA_ROOT are only URL-addressable in DEBUG (see
+# shake/urls.py). Otherwise CustomUser.avatar_url is empty and templates show
+# the initials fallback instead of a broken image.
+SHAKE_SERVE_PROFILE_PHOTOS = DEBUG
+
 
 # ==============================================================================
 # Email & Flash Messages (Bootstrap 5 Alert Mapping)
