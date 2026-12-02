@@ -14,6 +14,7 @@ from unittest.mock import patch
 import openpyxl
 import pymupdf
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.management import call_command
 from django.db import IntegrityError, transaction
 from django.db.models import RestrictedError
 from django.test import SimpleTestCase, TestCase, override_settings
@@ -751,6 +752,80 @@ class MultiPageVectorPdfPipelineTests(TestCase):
         ):
             contract = self._ingest()
         self._assert_persisted_contract(contract)
+
+
+class SeedDemoCommandTests(TestCase):
+    """`seed_demo` (run by build.sh on every deploy) must be safe to re-run."""
+
+    def setUp(self):
+        self.temp_media = tempfile.mkdtemp()
+
+    def tearDown(self):
+        shutil.rmtree(self.temp_media, ignore_errors=True)
+
+    def _seed(self) -> str:
+        out = io.StringIO()
+        # Force the PyMuPDF vector path, as on a host without a Java runtime.
+        with override_settings(MEDIA_ROOT=self.temp_media), patch(
+            "contracts.services.pipeline.ingest_file",
+            side_effect=IngestionError("No Java runtime"),
+        ):
+            call_command("seed_demo", stdout=out)
+        return out.getvalue()
+
+    def test_seed_creates_demo_accounts_carriers_and_sample_contracts(self):
+        self._seed()
+
+        admin = CustomUser.objects.get(email="demo.admin@shake.local")
+        encoder = CustomUser.objects.get(email="demo.encoder@shake.local")
+        self.assertEqual(admin.role, CustomUser.Role.ADMIN)
+        self.assertEqual(encoder.role, CustomUser.Role.ENCODER)
+        self.assertFalse(admin.is_superuser)
+        self.assertTrue(encoder.check_password("ShakeDemo!Encoder2026"))
+        self.assertEqual(
+            set(CarrierProfile.objects.values_list("carrier_code", flat=True)),
+            {"CMDU", "COSU", "MAEU", "MSCU", "UNKN"},
+        )
+        contracts = ContractMetadata.objects.select_related("carrier", "document__batch")
+        self.assertEqual(
+            {c.contract_number: c.carrier.carrier_code for c in contracts},
+            {"SAV0412N25": "MSCU", "SHA0915E26": "MAEU", "MNL1104W26": "CMDU"},
+        )
+        for contract in contracts:
+            self.assertEqual(contract.document.batch.user, encoder)
+            self.assertEqual(contract.document.status, DocumentFile.Status.EXTRACTED)
+            self.assertEqual(contract.freight_rates.count(), 24)
+            self.assertTrue(contract.arbitrary_charges.exists())
+            self.assertLess(contract.effective_date, contract.expiration_date)
+
+    def test_seed_is_idempotent_and_never_overwrites_existing_accounts(self):
+        self._seed()
+        encoder = CustomUser.objects.get(email="demo.encoder@shake.local")
+        encoder.set_password("Changed!Password2026")
+        encoder.save()
+        counts = (
+            CustomUser.objects.count(),
+            CarrierProfile.objects.count(),
+            DocumentFile.objects.count(),
+            ContractMetadata.objects.count(),
+            FreightRate.objects.count(),
+        )
+
+        output = self._seed()
+
+        self.assertEqual(
+            counts,
+            (
+                CustomUser.objects.count(),
+                CarrierProfile.objects.count(),
+                DocumentFile.objects.count(),
+                ContractMetadata.objects.count(),
+                FreightRate.objects.count(),
+            ),
+        )
+        encoder.refresh_from_db()
+        self.assertTrue(encoder.check_password("Changed!Password2026"))
+        self.assertIn("Contract SAV0412N25 already exists; skipped.", output)
 
 
 class ContractViewAndOwnershipTests(TestCase):
