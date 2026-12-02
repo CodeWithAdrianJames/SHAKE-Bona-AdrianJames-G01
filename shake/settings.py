@@ -68,6 +68,20 @@ ALLOWED_HOSTS = [
     if host.strip()
 ]
 
+# Render sets RENDER_EXTERNAL_HOSTNAME (e.g. shake.onrender.com) on web services,
+# so the public hostname is accepted without editing ALLOWED_HOSTS by hand.
+RENDER_EXTERNAL_HOSTNAME = os.environ.get('RENDER_EXTERNAL_HOSTNAME', '').strip()
+if RENDER_EXTERNAL_HOSTNAME and RENDER_EXTERNAL_HOSTNAME not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
+
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get('CSRF_TRUSTED_ORIGINS', '').split(',')
+    if origin.strip()
+]
+if RENDER_EXTERNAL_HOSTNAME and f'https://{RENDER_EXTERNAL_HOSTNAME}' not in CSRF_TRUSTED_ORIGINS:
+    CSRF_TRUSTED_ORIGINS.append(f'https://{RENDER_EXTERNAL_HOSTNAME}')
+
 
 # ==============================================================================
 # Application Definition
@@ -88,6 +102,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -137,6 +152,9 @@ if DATABASE_URL:
         'default': dj_database_url.parse(
             DATABASE_URL,
             conn_max_age=600,
+            # Neon suspends idle compute; check persistent connections before
+            # reuse so a cold-woken database never hands out a dead socket.
+            conn_health_checks=True,
             ssl_require=env_bool('DB_SSL_REQUIRE', default=True),
         )
     }
@@ -200,6 +218,22 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
+# WhiteNoise serves the collected, hashed, and compressed static files from
+# STATIC_ROOT when DEBUG is False (gunicorn on Render). Test runs keep plain
+# storage so templates render `{% static %}` without a collectstatic manifest.
+STORAGES = {
+    'default': {
+        'BACKEND': 'django.core.files.storage.FileSystemStorage',
+    },
+    'staticfiles': {
+        'BACKEND': (
+            'django.contrib.staticfiles.storage.StaticFilesStorage'
+            if RUNNING_TESTS
+            else 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+        ),
+    },
+}
+
 
 # ==============================================================================
 # Email & Flash Messages (Bootstrap 5 Alert Mapping)
@@ -222,14 +256,23 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # Browser Security Headers & Cookies (PD3 hardening)
 # ==============================================================================
 # Explicit values (several match Django's defaults) so the security posture is
-# visible here and cannot silently change. HTTPS-only cookie flags stay opt-in
-# because SHAKE runs on http://127.0.0.1 by default.
+# visible here and cannot silently change. HTTPS-only cookie flags default on
+# for production (DEBUG=False outside tests); set them to False in `.env` to
+# try a DEBUG=False build over plain http://127.0.0.1.
+
+# Render terminates TLS at its proxy and forwards X-Forwarded-Proto, so
+# request.is_secure() reflects the visitor's HTTPS connection.
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+SECURE_COOKIES_DEFAULT = not DEBUG and not RUNNING_TESTS
 
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = 'Lax'
 CSRF_COOKIE_SAMESITE = 'Lax'
-SESSION_COOKIE_SECURE = env_bool('SESSION_COOKIE_SECURE', default=False)
-CSRF_COOKIE_SECURE = env_bool('CSRF_COOKIE_SECURE', default=False)
+SESSION_COOKIE_SECURE = env_bool('SESSION_COOKIE_SECURE', default=SECURE_COOKIES_DEFAULT)
+CSRF_COOKIE_SECURE = env_bool('CSRF_COOKIE_SECURE', default=SECURE_COOKIES_DEFAULT)
+# Opt-in (Render already redirects HTTP to HTTPS at its edge) and never on
+# during tests, where the test client speaks plain HTTP.
+SECURE_SSL_REDIRECT = env_bool('SECURE_SSL_REDIRECT', default=False) and not RUNNING_TESTS
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = 'same-origin'
 X_FRAME_OPTIONS = 'DENY'
