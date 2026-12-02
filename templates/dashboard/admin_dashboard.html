@@ -134,8 +134,8 @@
                             <tr>
                                 <td>
                                     <div class="d-flex align-items-center gap-3">
-                                        {% if member.profile_photo %}
-                                            <img src="{{ member.profile_photo.url }}" alt="" class="shake-avatar shake-avatar-sm">
+                                        {% if member.avatar_url %}
+                                            <img src="{{ member.avatar_url }}" alt="" class="shake-avatar shake-avatar-sm">
                                         {% else %}
                                             <span class="shake-avatar-fallback shake-avatar-sm" aria-hidden="true">{{ member.initials }}</span>
                                         {% endif %}

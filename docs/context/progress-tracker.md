@@ -9,15 +9,17 @@ Update this file whenever the current phase, active feature, or implementation s
 - **UI Polish (offline Tabler theme + official SHAKE "Settle" brand identity, hover-expand rail, restructured layouts):** Implemented on `ui/tabler-brand-theme` (templates, static assets, and context docs only; no routes, views, forms, models, or business rules changed).
 - **UI Refinement (audit-driven consistency pass on the Tabler foundation):** Complete on `ui/tabler-refinement` (branched from `develop`; seven batches B1–B7, one commit each); not yet merged into `develop`.
 - **UI Mockup Redesign (finalized reference screens `ui/screens/01`–`19`):** Complete on `ui/mockup-redesign` (branched from `develop` at `102f045`; `main` stays at `8ec7382`); batches B1–B9, one commit each, plus the `.gitignore` entries for `ui/screens/` and `.impeccable/`; B9 adds the public landing page at `/`. Merged into `develop` as `da67196` (PR #22).
-- **UI Motion & Transitions:** Complete on `ui/motion-and-transitions` (branched from `develop` at `da67196`; `main` stays at `8ec7382`): landing entrance choreography, scroll reveals, and 180ms hover lifts. Not yet merged into `develop`.
+- **UI Motion & Transitions:** Complete on `ui/motion-and-transitions` (branched from `develop` at `da67196`; `main` stays at `8ec7382`): landing entrance choreography, scroll reveals, and 180ms hover lifts. Merged into `develop` as `1c68583` (PR #23).
+- **Production Deployment (Render + Neon):** Hardening complete on `deploy/production-settings` (branched from `develop` at `1c68583`): gunicorn + WhiteNoise, `build.sh`, Render host/CSRF/proxy settings, secure cookies by default in production, Neon connection health checks, avatar fallback, and an idempotent `seed_demo` command. Not yet merged into `develop`.
 
 ## Current Goal
 
+- Open a PR for `deploy/production-settings` into `develop`, then create the Render web service (build `./build.sh`, start `gunicorn shake.wsgi:application`, env `DATABASE_URL` (Neon), `SECRET_KEY`, `DEBUG=False`).
 - Open a PR for `fix/pd3-docs-and-report` into `develop`, then release `develop` -> `main` via PR with the PD3 report (`docs/SHAKE-Bona-AdrianJames-G01-PD3.pdf`).
 
 ## SDD Completion Status
 
-All SDD requirements are implemented and verified by the automated suite (228 tests, 228 passed, 0 skipped on SQLite). Full mapping: [`docs/traceability-matrix.md`](../traceability-matrix.md).
+All SDD requirements are implemented and verified by the automated suite (232 tests, 232 passed, 0 skipped on SQLite). Full mapping: [`docs/traceability-matrix.md`](../traceability-matrix.md).
 
 | Area | Items | Status |
 | --- | --- | --- |
@@ -174,11 +176,20 @@ All SDD requirements are implemented and verified by the automated suite (228 te
   - New CSS section 18 and tokens `--shake-duration-micro`, `--shake-duration-enter`, `--shake-shadow-lift`, `--shake-shadow-primary-lift`. All motion is inside `@media (prefers-reduced-motion: no-preference)` and animates only `opacity` and `transform`; animations use `backwards` fill so hover transforms still apply afterwards.
   - Verified: 228 tests OK on SQLite (`DATABASE_URL=""`); landing in headless Chrome at 1440 / 768 / 390px with motion allowed and with `prefers-reduced-motion: reduce`: no horizontal overflow, no console errors or exceptions, no external requests, no `style` attributes, inline scripts or `on*` handlers; all 17 reveal blocks visible after scrolling; under reduced motion no animation runs and nothing is hidden; entrance frames checked at 10% playback speed.
 
+- **Production Deployment Hardening (Render + Neon) on `deploy/production-settings` (branched from `develop` at `1c68583`). No models, migrations, routes, URL names, or business rules changed.**
+  - Dependencies and build: `gunicorn` and `whitenoise` added to `requirements.txt`; `build.sh` (LF, mode `100755`; `.gitattributes` pins `*.sh` to LF) runs `pip install`, `collectstatic --noinput`, `migrate`, and `seed_demo` with `set -o errexit`.
+  - `shake/settings.py`: `conn_health_checks=True` on the `DATABASE_URL` connection (Neon cold wakes); `RENDER_EXTERNAL_HOSTNAME` appended to `ALLOWED_HOSTS` and as `https://<host>` to `CSRF_TRUSTED_ORIGINS` (also read from env); `SECURE_PROXY_SSL_HEADER`; `SESSION_COOKIE_SECURE` / `CSRF_COOKIE_SECURE` default to `True` when `DEBUG=False` outside tests (env overrides win); `SECURE_SSL_REDIRECT` opt-in and forced off under `manage.py test`; `WhiteNoiseMiddleware` after `SecurityMiddleware`; `STORAGES` with `CompressedManifestStaticFilesStorage` (plain `StaticFilesStorage` under tests) and the default `FileSystemStorage`.
+  - Avatars: new `SHAKE_SERVE_PROFILE_PHOTOS = DEBUG` setting (also gates the `shake/urls.py` media route) and `CustomUser.avatar_url`, which is empty unless photos are served and the file exists. `base.html`, `accounts/profile.html`, `accounts/profile_edit.html`, and `dashboard/admin_dashboard.html` use it, so production shows the initials avatar instead of a broken image.
+  - Demo data: `contracts/management/commands/seed_demo.py` ensures the default carriers, `demo.admin@shake.local` (`ADMIN`) and `demo.encoder@shake.local` (`ENCODER`) test accounts via `get_or_create` by email (existing accounts and passwords are never touched), and the sample contracts `SAV0412N25` (MSC), `SHA0915E26` (Maersk), and `MNL1104W26` (CMA CGM) ingested through `ingest_uploaded_files` and skipped when the contract number exists. The PyMuPDF vector contract builder moved from `contracts/tests.py` to `contracts/services/sample_contracts.py` (`VectorContractSpec`, `build_vector_contract_pdf`); the SAV0412N25 defaults render the same text and vector drawings as before.
+  - Tests: `SeedDemoCommandTests` (seed on the PyMuPDF path, carriers per sample, re-run leaves every count and a changed password untouched) and two avatar fallback tests (photos not served; file missing); `test_profile_update_fields_and_photo_upload` now enables `SHAKE_SERVE_PROFILE_PHOTOS`.
+  - Verified: `$env:DATABASE_URL=" "; .\.venv\Scripts\python.exe manage.py test` ran 232 tests, OK (0 skipped; `--parallel` fails on this workstation because OpenBLAS cannot allocate memory in the worker processes); `makemigrations --check` no changes; `check --deploy --fail-level ERROR` exits 0 (warnings W004 HSTS, W008 SSL redirect); `collectstatic --noinput` copied 204 files, 490 post-processed. With `DEBUG=False`, a `SECRET_KEY`, and `ALLOWED_HOSTS=127.0.0.1,localhost` on a scratch SQLite database: hashed CSS/JS/SVG and the CSS-referenced WOFF2 fonts return `200` from WhiteNoise (gzip, immutable cache), `/definitely-not-a-page/` returns `404` with `templates/404.html`, the CSRF cookie carries `Secure`, and two `seed_demo` runs created 2 accounts and 3 contracts once (OpenDataLoader path) and changed nothing the second time.
+
 ## In Progress
 
 - UI Refinement on `ui/tabler-refinement`: B1–B7 complete (seven commits). Next: open a PR from `ui/tabler-refinement` into `develop`; `main` stays at the PD3 submission until a later release.
 - UI Mockup Redesign on `ui/mockup-redesign`: B1–B9 complete (B9: public landing page); merged into `develop` (PR #22).
-- UI Motion & Transitions on `ui/motion-and-transitions`: complete. Next: open a PR into `develop`.
+- UI Motion & Transitions on `ui/motion-and-transitions`: complete; merged into `develop` (PR #23).
+- Production deployment on `deploy/production-settings`: hardening complete. Next: open a PR into `develop`, then create the Render web service.
 
 ## Next Up
 
@@ -223,6 +234,6 @@ All SDD requirements are implemented and verified by the automated suite (228 te
 - Repository: `https://github.com/CodeWithAdrianJames/SHAKE-Bona-AdrianJames-G01.git`
 - Local test runner command (SQLite): `$env:DATABASE_URL=" "; .\.venv\Scripts\python.exe manage.py test -v 2`
 - Local test runner command (PostgreSQL): `python manage.py test` (add `--keepdb -v 2` to reuse the test database)
-- Traceability: `docs/traceability-matrix.md` maps `F-01`–`F-11`, `BR-01`–`BR-13`, and PD3 hardening to code and the tests (218 at PD3; 228 after the B9 landing tests).
+- Traceability: `docs/traceability-matrix.md` maps `F-01`–`F-11`, `BR-01`–`BR-13`, and PD3 hardening to code and the tests (218 at PD3; 228 after the B9 landing tests; 232 after the production deployment hardening).
 - CI/CD: `.github/workflows/ci-cd.yml` runs SQLite tests, PostgreSQL tests, and the offline privacy/deploy audit on every push/PR; release bundles are packaged only on pushes to `main`.
 - Always follow GitFlow (`feature/*` -> `develop` -> `main` via PR; never commit directly to `main`; keep feature branches undeleted; omit AI agent names/trailers from commit messages).

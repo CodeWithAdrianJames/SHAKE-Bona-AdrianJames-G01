@@ -11,6 +11,7 @@
 | PDF Engine | PyMuPDF (`fitz`) + OpenDataLoader Java AST | 100% offline vector text/coordinate extraction and cross-page table stitching |
 | Exporters | Python `json`, `csv`, and `openpyxl` | Deterministic canonical `JSON`, multi-sheet `.xlsx`, and `CSV` artifact generation |
 | File Storage | Local Filesystem (`media/`) | Local storage for uploaded contract PDFs and exported datasets |
+| Static & Hosting | WhiteNoise + gunicorn (Render), Neon PostgreSQL | `CompressedManifestStaticFilesStorage` serves hashed, compressed `static/` from `STATIC_ROOT` when `DEBUG=False`; `build.sh` is the Render build command |
 
 ## System Boundaries
 
@@ -24,7 +25,7 @@
 - `templates/` — Tabler (Bootstrap 5) HTML templates (`base.html`, `accounts/`, `registration/`, `contracts/`, `dashboard/`, `includes/` incl. the `status_badge.html` partial and the sectioned-form partials `form_field.html` / `form_errors.html`) plus the error pages `403.html`, `404.html`, and `500.html`.
 - `static/` — Local front-end assets served by `django.contrib.staticfiles` (`STATICFILES_DIRS`): `vendor/tabler/` (Tabler `css/tabler.min.css`, `js/tabler.min.js` with the bundled Bootstrap JS, and `icons/tabler-icons.min.css` + `icons/fonts/*.woff2`; MIT), `css/shake-theme.css` (the SHAKE theme from the reference screens: `:root` color tokens, type scale, `@font-face` rules, the navigation rail, and the page/ledger/upload layout components), `js/shake-ui.js` (the only first-party script: rail pin + mobile drawer, `data-confirm` prompts, clipboard copy, `/` search shortcut, live table filters with lane re-grouping, upload dropzone, password show/hide; dependency-free, no network requests), `fonts/` (SIL OFL 1.1 WOFF2 subsets, latin + latin-ext, of Manrope 500/600/700/800 and JetBrains Mono 400/500 from Fontsource 5, with their `OFL-*.txt` licenses), and `img/` (the mark on the 64-unit grid: `shake-mark.svg` on light (teal waves, mint row), `shake-mark-tide.svg` reversed (all white), `favicon.svg` with the <= 32 px two-stroke simplification, and the `shake-state-raw.svg` / `shake-state-structured.svg` extraction-state glyphs). No template references a CDN, Google Fonts, or any remote font.
 - `templates/partials/` — Inline-SVG brand partials: `shake_mark.html` (the mark, `tone` light/tide; `hull` aliases light), `shake_lockup.html` (horizontal mark + Manrope 800 wordmark), `shake_state.html` (`1 · Raw` / `2 · SHAKE` / `3 · Structured` glyphs), `empty_state.html` (icon-well empty state: Structured glyph or a Tabler icon), `meter_bar.html` (segmented dashboard meter), `auth_layout_panel.html` / `auth_footer.html` (guest brand panel and footer), `landing_document_art.html` / `landing_step_glyph.html` (decorative dot-matrix SVGs for the landing page, colored by `.shake-art-*` classes). `dashboard/templatetags/shake_ui.py` holds presentation-only filters (alert title/detail split, form error count).
-- `media/` — Runtime directory for local uploaded PDFs and exported files (git-ignored). Only `media/profile_photos/` is ever served as static files (and only when `DEBUG=True`); uploaded contract PDFs and export files are never URL-addressable.
+- `media/` — Runtime directory for local uploaded PDFs and exported files (git-ignored). Only `media/profile_photos/` is ever served as static files (and only when `SHAKE_SERVE_PROFILE_PHOTOS`, i.e. `DEBUG=True`; otherwise `CustomUser.avatar_url` is empty and every avatar falls back to initials, as it also does when the photo file is missing); uploaded contract PDFs and export files are never URL-addressable.
 
 ## Storage Model
 
@@ -58,7 +59,16 @@
 - `DEBUG = env_bool('DEBUG', default=False)`: unset or blank `DEBUG` means `False`. It is enabled only by `DEBUG=True` in `.env` or the environment.
 - `SECRET_KEY` is read only from `SECRET_KEY` / `DJANGO_SECRET_KEY`; no key is hardcoded in source. When it is missing, DEBUG and `manage.py test` runs use a random per-process key, and every other run raises `ImproperlyConfigured`.
 - `.env` and `.env.*` are git-ignored (`!.env.example` is the committed template).
-- Explicit cookie/header settings: `SESSION_COOKIE_HTTPONLY`, `SameSite=Lax` session and CSRF cookies, `SECURE_CONTENT_TYPE_NOSNIFF`, `SECURE_REFERRER_POLICY = 'same-origin'`, `X_FRAME_OPTIONS = 'DENY'`. `SESSION_COOKIE_SECURE` / `CSRF_COOKIE_SECURE` are opt-in via `.env` because SHAKE runs on `http://127.0.0.1`.
+- Explicit cookie/header settings: `SESSION_COOKIE_HTTPONLY`, `SameSite=Lax` session and CSRF cookies, `SECURE_CONTENT_TYPE_NOSNIFF`, `SECURE_REFERRER_POLICY = 'same-origin'`, `X_FRAME_OPTIONS = 'DENY'`. `SESSION_COOKIE_SECURE` / `CSRF_COOKIE_SECURE` default to `True` when `DEBUG=False` outside tests (`.env` may set either to `False` to try a production build over `http://127.0.0.1`). `SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')` trusts the TLS-terminating proxy; `SECURE_SSL_REDIRECT` is opt-in via `.env` and always off under `manage.py test`.
+
+### Production Deployment (Render + Neon)
+
+- `build.sh` (LF, executable, `*.sh text eol=lf` in `.gitattributes`): `pip install -r requirements.txt`, `collectstatic --noinput`, `migrate`, `seed_demo`. The start command is `gunicorn shake.wsgi:application`.
+- `RENDER_EXTERNAL_HOSTNAME` (set by Render) is appended to `ALLOWED_HOSTS`, and `https://<RENDER_EXTERNAL_HOSTNAME>` to `CSRF_TRUSTED_ORIGINS` (which also reads a comma-separated `CSRF_TRUSTED_ORIGINS` env var).
+- `DATABASE_URL` connections use `conn_max_age=600` with `conn_health_checks=True`, so a persistent connection dropped while Neon's compute was suspended is replaced instead of failing the request.
+- `WhiteNoiseMiddleware` sits directly after `SecurityMiddleware`. `STORAGES['staticfiles']` is `whitenoise.storage.CompressedManifestStaticFilesStorage`, except under `manage.py test`, which uses plain `StaticFilesStorage` so templates render without a collectstatic manifest; `STORAGES['default']` stays `FileSystemStorage`.
+- `python manage.py seed_demo` (`contracts/management/commands/seed_demo.py`) is idempotent: it ensures the default carriers, a `demo.admin@shake.local` (`ADMIN`, not staff) and a `demo.encoder@shake.local` (`ENCODER`) test account matched by email and never overwritten (initial passwords from `SHAKE_DEMO_ADMIN_PASSWORD` / `SHAKE_DEMO_ENCODER_PASSWORD`, else the documented test defaults), and three sample contracts (`SAV0412N25` MSC, `SHA0915E26` Maersk, `MNL1104W26` CMA CGM) owned by the encoder. Samples are rendered by `contracts/services/sample_contracts.py` (the same PyMuPDF vector builder the multi-page pipeline tests use) and ingested through `ingest_uploaded_files`; a sample is skipped when its contract number already exists.
+- Render's disk is ephemeral: files under `media/` (uploaded PDFs, exports, profile photos) do not survive a redeploy, while their database rows in Neon do.
 
 ### Error Pages
 

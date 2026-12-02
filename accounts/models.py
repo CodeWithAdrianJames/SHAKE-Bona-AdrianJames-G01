@@ -2,6 +2,7 @@ import secrets
 
 from django.conf import settings
 from django.contrib.auth.models import AbstractUser, UserManager
+from django.core.exceptions import SuspiciousFileOperation
 from django.db import models
 
 
@@ -101,6 +102,24 @@ class CustomUser(AbstractUser):
         if self.first_name:
             return self.first_name[:2].upper()
         return self.username[:2].upper() if self.username else "SH"
+
+    @property
+    def avatar_url(self) -> str:
+        """
+        Return the profile photo URL only when it can actually be served, else "".
+
+        Photos are served only when SHAKE_SERVE_PROFILE_PHOTOS (DEBUG) is on, and
+        a file can go missing (e.g. an ephemeral disk after a redeploy), so
+        templates fall back to the initials avatar instead of a broken image.
+        """
+        if not self.profile_photo or not settings.SHAKE_SERVE_PROFILE_PHOTOS:
+            return ""
+        try:
+            if not self.profile_photo.storage.exists(self.profile_photo.name):
+                return ""
+            return self.profile_photo.url
+        except (OSError, ValueError, SuspiciousFileOperation):
+            return ""
 
 
 def generate_api_token_key() -> str:
