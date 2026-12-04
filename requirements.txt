@@ -7,4 +7,5 @@ pymupdf>=1.24
 opendataloader-pdf>=2.0
 pandas>=2.2
 openpyxl>=3.1
-
+gunicorn>=23.0
+whitenoise>=6.7

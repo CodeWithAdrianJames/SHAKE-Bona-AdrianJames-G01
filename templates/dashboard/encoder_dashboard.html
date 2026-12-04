@@ -1,241 +1,184 @@
 {% extends "base.html" %}
 
-{% block title %}SHAKE — Freight Analyst / Encoder Dashboard{% endblock %}
+{% block title %}SHAKE — Freight analyst dashboard{% endblock %}
+
+{% block breadcrumb %}
+    <li class="breadcrumb-item">Workspace</li>
+    <li class="breadcrumb-item active" aria-current="page">Dashboard</li>
+{% endblock %}
+
+{% block messages %}{% endblock %}
 
 {% block content %}
-<!-- Page header: breadcrumb + title + subtitle | primary CTAs -->
 <div class="shake-page-head">
     <div class="shake-page-head-main">
-        <nav aria-label="breadcrumb">
-            <ol class="breadcrumb">
-                <li class="breadcrumb-item">Workspace</li>
-                <li class="breadcrumb-item active" aria-current="page">Dashboard</li>
-            </ol>
-        </nav>
-        <h1>Freight Analyst &amp; Contract Encoder Workspace</h1>
+        <h1>Freight analyst and contract encoder workspace</h1>
         <p class="shake-page-head-sub">{{ user.department|default:"Pricing & Tariff Management" }} &middot; carrier PDFs in, structured rate rows out, all on this device.</p>
     </div>
-    <div class="shake-page-head-actions">
-        <a href="{% url 'contract_list' %}" class="btn btn-outline-secondary">
-            <i class="ti ti-file-text me-1"></i>View All My Contracts
-        </a>
-        <a href="{% url 'contract_upload' %}" class="btn btn-primary">
-            <i class="ti ti-file-upload me-1"></i>Upload PDF
-        </a>
-    </div>
 </div>
+{% include "includes/messages.html" %}
 
-<!-- Tier 1: KPI strip (Deep Hull hero + three white KPI cards) -->
-<section class="shake-kpi-strip" aria-label="Workspace metrics">
+<!-- Tier 1: settled rate rows · needs attention · upload CTA -->
+<section class="shake-dash-top" aria-label="Workspace summary">
     <div class="card shake-hero">
-        {% include "partials/shake_mark.html" with tone="hull" extra_class="shake-hero-mark" %}
         <div class="card-body">
-            <span class="shake-label">Structured rate rows</span>
-            <span class="shake-kpi-figure">{{ total_rate_rows_count }}</span>
-            <span class="shake-kpi-caption">base freight rates settled &middot; + {{ total_arb_rows_count }} arbitrary charge{{ total_arb_rows_count|pluralize }}</span>
+            <div class="shake-card-row">
+                <span class="shake-kpi-title">Structured rate rows</span>
+                <a href="{% url 'contract_list' %}" class="shake-card-link">All contracts<i class="ti ti-arrow-up-right" aria-hidden="true"></i></a>
+            </div>
+            <div class="shake-hero-figure">
+                <span class="shake-kpi-figure shake-kpi-figure-xl">{{ total_rate_rows_count }}</span>
+                <span class="shake-tag">+ {{ total_arb_rows_count }} arbitrary charge{{ total_arb_rows_count|pluralize }}</span>
+            </div>
+            <span class="shake-kpi-caption">base freight rates settled</span>
         </div>
     </div>
-    <div class="card shake-kpi">
-        <div class="card-body">
-            <span class="shake-label">My Batches</span>
-            <span class="shake-kpi-figure">{{ user_batches_count }}</span>
-            <span class="shake-kpi-caption">Uploaded ingestion batches</span>
-        </div>
-    </div>
-    <div class="card shake-kpi">
-        <div class="card-body">
-            <span class="shake-label">Extracted Contracts</span>
-            <span class="shake-kpi-figure">{{ extracted_contracts_count }}</span>
-            <span class="shake-kpi-caption">Structured contract records</span>
-        </div>
-    </div>
-    <div class="card shake-kpi">
-        <div class="card-body">
-            <span class="shake-label">Exports Generated</span>
-            <span class="shake-kpi-figure">{{ exports_generated_count }}</span>
-            <span class="shake-kpi-caption">JSON / XLSX / CSV downloads</span>
-        </div>
-    </div>
-</section>
 
-<!-- Tier 2: operational split (8 / 4) -->
-<div class="row g-4">
-    <div class="col-12 col-lg-8">
-        <div id="extraction-queue" class="card">
-            <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
-                <div>
-                    <h2 class="mb-0">Recent Contracts</h2>
-                    <p class="shake-card-sub">Latest uploaded contract PDFs and their normalized rate counts</p>
-                </div>
-                <a href="{% url 'contract_list' %}" class="btn btn-sm btn-outline-primary">
-                    <i class="ti ti-table me-1"></i>Manage Contracts
-                </a>
+    <div class="card shake-attention">
+        <div class="card-body">
+            <div class="shake-card-row">
+                <span class="shake-kpi-title">Needs attention</span>
+                {% if failed_documents_count %}
+                    <span class="shake-icon-well shake-icon-well-sm shake-icon-well-danger" aria-hidden="true"><i class="ti ti-file-x"></i></span>
+                {% else %}
+                    <span class="shake-icon-well shake-icon-well-sm" aria-hidden="true"><i class="ti ti-circle-check"></i></span>
+                {% endif %}
             </div>
-            {% if recent_documents %}
-            <div class="table-responsive">
-                <table class="table table-vcenter card-table table-hover">
-                    <thead>
-                        <tr>
-                            <th scope="col">Contract #</th>
-                            <th scope="col">Carrier</th>
-                            <th scope="col">Status</th>
-                            <th scope="col" class="text-end">Rate rows</th>
-                            <th scope="col" class="text-end">Uploaded</th>
-                            <th scope="col" class="text-end">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for doc in recent_documents %}
-                        <tr>
-                            <td>
-                                {% if doc.contract_metadata %}
-                                    <a href="{% url 'contract_detail' doc.contract_metadata.pk %}" class="font-mono-data text-decoration-none">{{ doc.contract_metadata.contract_number }}</a>
-                                {% else %}
-                                    <span class="text-secondary small">Not extracted</span>
-                                {% endif %}
-                                <div class="shake-secondary text-truncate shake-truncate" title="{{ doc.original_file_name }}">
-                                    {{ doc.original_file_name }} &middot; <span class="font-mono-data small">{{ doc.batch.batch_number }}</span>
-                                </div>
-                            </td>
-                            <td>
-                                {% if doc.contract_metadata %}
-                                    <span class="shake-chip shake-chip-carrier">{{ doc.contract_metadata.carrier.carrier_code }}</span>
-                                {% else %}
-                                    <span class="text-secondary small">—</span>
-                                {% endif %}
-                            </td>
-                            <td>{% include "includes/status_badge.html" with status=doc.status %}</td>
-                            <td class="text-end shake-num">
-                                {% if doc.contract_metadata %}
-                                    <span class="fw-semibold">{{ doc.rate_count }}</span>
-                                    {% if doc.arb_count %}<div class="shake-secondary">+ {{ doc.arb_count }} arb</div>{% endif %}
-                                {% else %}
-                                    <span class="text-secondary">0</span>
-                                {% endif %}
-                            </td>
-                            <td class="text-end shake-secondary text-nowrap shake-num">{{ doc.uploaded_at|date:"Y-m-d H:i" }}</td>
-                            <td class="text-end text-nowrap">
-                                {% if doc.contract_metadata %}
-                                    <a href="{% url 'contract_detail' doc.contract_metadata.pk %}" class="btn btn-sm btn-outline-primary">
-                                        <i class="ti ti-eye me-1"></i>Inspect
-                                    </a>
-                                    <div class="btn-group btn-group-sm">
-                                        <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Export {{ doc.contract_metadata.contract_number }}">
-                                            <i class="ti ti-download"></i>
-                                        </button>
-                                        <ul class="dropdown-menu dropdown-menu-end">
-                                            <li><a class="dropdown-item" href="{% url 'contract_export' doc.contract_metadata.pk 'xlsx' %}"><i class="ti ti-file-spreadsheet me-2"></i>Excel (.xlsx)</a></li>
-                                            <li><a class="dropdown-item" href="{% url 'contract_export' doc.contract_metadata.pk 'csv' %}"><i class="ti ti-file-type-csv me-2"></i>CSV (.csv)</a></li>
-                                            <li><a class="dropdown-item" href="{% url 'contract_export' doc.contract_metadata.pk 'json' %}"><i class="ti ti-braces me-2"></i>JSON (.json)</a></li>
-                                        </ul>
-                                    </div>
-                                {% else %}
-                                    {% with last_job=doc.jobs.all.0 %}
-                                        <span class="small text-danger" title="{{ last_job.error_message|default:'Ingestion failed' }}">{{ last_job.error_message|default:"Ingestion failed"|truncatechars:40 }}</span>
-                                    {% endwith %}
-                                {% endif %}
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
+            {% if failed_documents_count %}
+                <h2 class="shake-attention-title">{{ failed_documents_count }} failed upload{{ failed_documents_count|pluralize }}</h2>
+                {% with latest=latest_failed_document last_job=latest_failed_document.jobs.all.0 %}
+                <div class="shake-attention-file text-truncate" title="{{ latest.original_file_name }}">{{ latest.original_file_name }}</div>
+                <div class="shake-secondary text-truncate" title="{{ last_job.error_message|default:'Ingestion failed' }}">{{ last_job.error_message|default:"Ingestion failed" }}</div>
+                {% endwith %}
+                <a href="{% url 'contract_list' %}" class="shake-card-link mt-auto pt-2">Review in contracts<i class="ti ti-arrow-right" aria-hidden="true"></i></a>
             {% else %}
-                {% url 'contract_upload' as upload_url %}
-                {% include "partials/empty_state.html" with title="Nothing has settled yet" message="No contract PDFs uploaded yet. Upload a carrier contract and its rates will settle here as structured rows." action_url=upload_url action_label="Upload PDF" %}
+                <h2 class="shake-attention-title mt-auto">No failed uploads</h2>
+                <span class="shake-secondary">Failed ingestion documents will show up here.</span>
             {% endif %}
         </div>
     </div>
 
-    <!-- Side rail: quick actions, pipeline, carriers, output schemas -->
-    <div class="col-12 col-lg-4">
-        <div class="shake-side-stack">
-            <div id="upload-contract" class="card shake-cta-tide">
-                <div class="card-body p-4">
-                    <div class="d-flex align-items-start gap-3 mb-3">
-                        {% include "partials/shake_mark.html" with tone="tide" size=40 %}
-                        <div>
-                            <h2 class="h3 mb-1">Upload Ocean Freight Contract PDF</h2>
-                            <p class="small mb-0">Vector-text PDFs only. Duplicates are blocked by SHA-256 (BR-06).</p>
+    <div id="upload-contract" class="card shake-cta-tide">
+        <div class="card-body">
+            <h2 class="shake-cta-title">Upload Ocean Freight Contract PDF</h2>
+            <p class="shake-cta-text">Vector-text PDFs only. Duplicates are blocked by SHA-256 (BR-06).</p>
+            <a href="{% url 'contract_upload' %}" class="btn btn-paper mt-auto align-self-start">
+                <i class="ti ti-file-upload" aria-hidden="true"></i>Upload PDF
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Tier 2: batches · contracts · exports, each with its breakdown -->
+<section class="card shake-meters" aria-label="Workspace metrics">
+    <div class="shake-meter">
+        <span class="shake-kpi-title">My batches</span>
+        <div class="shake-meter-figure"><span class="shake-kpi-figure">{{ user_batches_count }}</span><span class="shake-meter-unit">uploaded</span></div>
+        {% include "partials/meter_bar.html" with segments=batch_segments hide_empty_label="In progress" %}
+    </div>
+    <div class="shake-meter">
+        <span class="shake-kpi-title">Extracted contracts</span>
+        <div class="shake-meter-figure"><span class="shake-kpi-figure">{{ extracted_contracts_count }}</span><span class="shake-meter-unit">record{{ extracted_contracts_count|pluralize }}</span></div>
+        {% include "partials/meter_bar.html" with segments=contract_segments %}
+    </div>
+    <div class="shake-meter">
+        <span class="shake-kpi-title">Exports generated</span>
+        <div class="shake-meter-figure"><span class="shake-kpi-figure">{{ exports_generated_count }}</span><span class="shake-meter-unit">download{{ exports_generated_count|pluralize }}</span></div>
+        {% include "partials/meter_bar.html" with segments=export_segments %}
+    </div>
+</section>
+
+<!-- Tier 3: recent contracts (8) | output schemas + active carriers (4) -->
+<div class="row g-4">
+    <div class="col-12 col-lg-8">
+        <div id="extraction-queue" class="card h-100">
+            <div class="card-header shake-card-header-flush d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <h2 class="mb-0">Recent contracts</h2>
+                <a href="{% url 'contract_list' %}" class="shake-card-link">View all<i class="ti ti-arrow-right" aria-hidden="true"></i></a>
+            </div>
+            {% if recent_documents %}
+            {% now "Y-m-d" as today_key %}
+            <ol class="shake-doc-list">
+                {% for doc in recent_documents %}
+                {% ifchanged doc.uploaded_at|date:"Y-m-d" %}
+                <li class="shake-doc-day">{% if doc.uploaded_at|date:"Y-m-d" == today_key %}Today &middot; {% endif %}{{ doc.uploaded_at|date:"D, M j" }}</li>
+                {% endifchanged %}
+                <li class="shake-doc-row">
+                    {% if doc.status == 'FAILED' or doc.status == 'CANCELLED' %}
+                        <span class="shake-icon-well shake-icon-well-danger" aria-hidden="true"><i class="ti ti-file-x"></i></span>
+                    {% elif doc.status == 'ARCHIVED' %}
+                        <span class="shake-icon-well shake-icon-well-neutral" aria-hidden="true"><i class="ti ti-file-text"></i></span>
+                    {% else %}
+                        <span class="shake-icon-well" aria-hidden="true"><i class="ti ti-file-check"></i></span>
+                    {% endif %}
+                    <div class="shake-doc-main">
+                        {% if doc.contract_metadata %}
+                            <a href="{% url 'contract_detail' doc.contract_metadata.pk %}" class="shake-id-link">{{ doc.contract_metadata.contract_number }}</a>
+                        {% else %}
+                            <span class="shake-cell-title">Not extracted</span>
+                        {% endif %}
+                        <span class="shake-doc-file text-truncate" title="{{ doc.original_file_name }} · {{ doc.batch.batch_number }}">{{ doc.original_file_name }}</span>
+                    </div>
+                    <div class="shake-doc-carrier">
+                        {% if doc.contract_metadata %}
+                            <span class="shake-chip shake-chip-carrier" title="{{ doc.contract_metadata.carrier.carrier_name }}">{{ doc.contract_metadata.carrier.carrier_code }}</span>
+                        {% else %}
+                            <span class="shake-faint">&mdash;</span>
+                        {% endif %}
+                    </div>
+                    <div class="shake-doc-status">{% include "includes/status_badge.html" with status=doc.status %}</div>
+                    <div class="shake-doc-count">
+                        <span class="shake-doc-count-num">{% if doc.contract_metadata %}{{ doc.rate_count }}{% else %}0{% endif %}</span>
+                        <span class="shake-doc-count-sub">{% if doc.arb_count %}+ {{ doc.arb_count }} arbitrary{% else %}rate rows{% endif %}</span>
+                    </div>
+                    <time class="shake-doc-time" datetime="{{ doc.uploaded_at|date:'c' }}" title="{{ doc.uploaded_at|date:'Y-m-d H:i' }}">{{ doc.uploaded_at|date:"H:i" }}</time>
+                    <div class="shake-doc-action">
+                        {% if doc.contract_metadata %}
+                        <div class="dropdown">
+                            <button type="button" class="btn btn-sm btn-outline-secondary btn-icon" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false" aria-label="Export {{ doc.contract_metadata.contract_number }}" title="Export">
+                                <i class="ti ti-download" aria-hidden="true"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><h6 class="dropdown-header">Export</h6></li>
+                                <li><a class="dropdown-item" href="{% url 'contract_export' doc.contract_metadata.pk 'xlsx' %}"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i>Excel (.xlsx)</a></li>
+                                <li><a class="dropdown-item" href="{% url 'contract_export' doc.contract_metadata.pk 'csv' %}"><i class="ti ti-file-type-csv" aria-hidden="true"></i>CSV (.csv)</a></li>
+                                <li><a class="dropdown-item" href="{% url 'contract_export' doc.contract_metadata.pk 'json' %}"><i class="ti ti-braces" aria-hidden="true"></i>JSON (.json)</a></li>
+                            </ul>
                         </div>
+                        {% endif %}
                     </div>
-                    <a href="{% url 'contract_upload' %}" class="btn btn-paper w-100">
-                        <i class="ti ti-file-upload me-1"></i>Upload PDF
-                    </a>
-                </div>
-            </div>
+                </li>
+                {% endfor %}
+            </ol>
+            {% else %}
+                {% url 'contract_upload' as upload_url %}
+                {% include "partials/empty_state.html" with title="Nothing has settled yet" message="Upload a carrier contract PDF and its rates will settle here as structured rows." action_url=upload_url action_label="Upload PDF" action_icon="ti-file-upload" %}
+            {% endif %}
+        </div>
+    </div>
 
-            <div class="card shake-side-card">
-                <div class="card-header"><h2 class="mb-0">Quick Actions</h2></div>
-                <ul class="shake-action-list">
-                    <li>
-                        <a class="shake-action" href="{% url 'contract_list' %}">
-                            <span class="shake-action-icon"><i class="ti ti-file-text"></i></span>
-                            <span><span class="shake-action-title">Review contracts</span><span class="shake-action-sub">Search, inspect, edit rate rows</span></span>
-                            <i class="ti ti-chevron-right" aria-hidden="true"></i>
-                        </a>
-                    </li>
-                    <li>
-                        <a class="shake-action" href="{% url 'profile' %}#api-tokens">
-                            <span class="shake-action-icon"><i class="ti ti-key"></i></span>
-                            <span><span class="shake-action-title">Local API tokens</span><span class="shake-action-sub">Script access over loopback</span></span>
-                            <i class="ti ti-chevron-right" aria-hidden="true"></i>
-                        </a>
-                    </li>
-                    <li>
-                        <a class="shake-action" href="{% url 'profile' %}">
-                            <span class="shake-action-icon"><i class="ti ti-user-circle"></i></span>
-                            <span><span class="shake-action-title">My profile</span><span class="shake-action-sub">Details, password, avatar</span></span>
-                            <i class="ti ti-chevron-right" aria-hidden="true"></i>
-                        </a>
-                    </li>
-                </ul>
-            </div>
-
-            <div class="card shake-side-card">
-                <div class="card-header"><h2 class="mb-0">How SHAKE settles a contract</h2></div>
-                <div class="card-body">
-                    <ol class="shake-steps" aria-label="Extraction pipeline">
-                        <li class="shake-steps-item">
-                            {% include "partials/shake_state.html" with state="raw" %}
-                            <div><div class="shake-steps-title">1 &middot; Raw</div><p>Carrier PDF, formatted its own way.</p></div>
-                        </li>
-                        <li class="shake-steps-item is-dark">
-                            {% include "partials/shake_state.html" with state="shake" %}
-                            <div><div class="shake-steps-title">2 &middot; SHAKE</div><p>Vector text, stitched tables, bound metadata.</p></div>
-                        </li>
-                        <li class="shake-steps-item">
-                            {% include "partials/shake_state.html" with state="structured" %}
-                            <div><div class="shake-steps-title">3 &middot; Structured</div><p>Rate rows ready to review and export.</p></div>
-                        </li>
-                    </ol>
-                </div>
-            </div>
-
-            <div id="output-schemas" class="card shake-side-card">
-                <div class="card-header"><h2 class="mb-0">Output Schemas</h2></div>
-                <ul class="shake-mini-list">
-                    {% for schema in output_schemas %}
-                    <li>
-                        <span class="shake-chip shake-chip-format">{{ schema.extension }}</span>
-                        <span class="shake-mini-main">
-                            <span class="shake-mini-title">{{ schema.title }}</span>
-                            <span class="shake-mini-sub" title="{{ schema.sheets_or_structure }}">{{ schema.sheets_or_structure }}</span>
-                        </span>
-                    </li>
-                    {% endfor %}
-                </ul>
-            </div>
-
+    <div class="col-12 col-lg-4">
+        <div id="output-schemas" class="card h-100">
+            <div class="card-header shake-card-header-flush"><h2 class="mb-0">Output schemas</h2></div>
+            <ul class="shake-schema-list">
+                {% for schema in output_schemas %}
+                <li>
+                    <span class="shake-icon-well" aria-hidden="true"><i class="ti {{ schema.icon }}"></i></span>
+                    <span class="shake-mini-main">
+                        <span class="shake-mini-title">{{ schema.title }}</span>
+                        <span class="shake-mini-sub" title="{{ schema.sheets_or_structure }}">{{ schema.summary }}</span>
+                    </span>
+                    <span class="shake-schema-ext">{{ schema.extension }}</span>
+                </li>
+                {% endfor %}
+            </ul>
             {% if active_carriers %}
-            <div class="card shake-side-card">
-                <div class="card-header"><h2 class="mb-0">Active Carrier Profiles</h2></div>
-                <div class="card-body">
-                    <div class="shake-chip-row" aria-label="Active carrier profiles">
-                        {% for carrier in active_carriers %}
-                            <span class="shake-chip shake-chip-carrier" title="{{ carrier.carrier_name }}">{{ carrier.carrier_code }}</span>
-                        {% endfor %}
-                    </div>
+            <div class="shake-carrier-profiles">
+                <span class="shake-secondary">Active carrier profiles</span>
+                <div class="shake-chip-row" aria-label="Active carrier profiles">
+                    {% for carrier in active_carriers %}
+                        <span class="shake-chip shake-chip-carrier shake-chip-lg" title="{{ carrier.carrier_name }}">{{ carrier.carrier_code }}</span>
+                    {% endfor %}
                 </div>
             </div>
             {% endif %}

@@ -1,15 +1,19 @@
 /*
- * SHAKE "Settle" UI script — offline, dependency-free progressive enhancement.
+ * SHAKE UI script — offline, dependency-free progressive enhancement.
  *
  * Loaded once from templates/base.html via {% static 'js/shake-ui.js' %} (no CDN, no network requests).
  * Every page still works without it: links navigate, forms POST, and the server enforces POST,
  * CSRF, and ownership. This file only adds:
- *   1. Navigation rail: pinned state (localStorage "shake.sidebar.pinned") and the < 992px drawer.
+ *   1. Navigation rail: pinned open by default; unpinning (localStorage "shake.sidebar.pinned" = "0")
+ *      collapses it to the 72px rail. Below 992px it is a drawer.
  *   2. data-confirm prompts on destructive POST forms (delete, archive, revoke).
  *   3. Clipboard copy buttons ([data-shake-copy]) with 1.5 s "Copied" feedback.
  *   4. "/" keyboard shortcut that focuses a list search input ([data-shake-search-shortcut]).
  *   5. Live client-side filtering of the contract rate ledger ([data-shake-ledger]).
  *   6. Upload dropzone: drag-and-drop, selected-file cards, and the downward step highlight.
+ *   7. Read-only values marked [data-shake-select-on-focus] select their text on focus (one-time API token).
+ *   8. Password fields get a show / hide toggle (the field keeps its name, id and attributes).
+ *   9. Scroll reveal: [data-shake-reveal] blocks get .is-visible as they enter the viewport.
  */
 (function () {
     "use strict";
@@ -17,15 +21,16 @@
     var PIN_KEY = "shake.sidebar.pinned";
     var root = document.documentElement;
 
+    // Pinned is the default: only an explicit "0" (the user unpinned it) collapses the rail.
     function readPinned() {
-        try { return window.localStorage.getItem(PIN_KEY) === "1"; } catch (e) { return false; }
+        try { return window.localStorage.getItem(PIN_KEY) !== "0"; } catch (e) { return true; }
     }
     function writePinned(value) {
         try { window.localStorage.setItem(PIN_KEY, value ? "1" : "0"); } catch (e) { /* storage disabled: state lasts for this page only */ }
     }
 
-    // Applied before first paint (this script runs in <head>), so a pinned rail never flashes closed.
-    if (readPinned()) { root.classList.add("shake-rail-pinned"); }
+    // Applied before first paint (this script runs in <head>), so an unpinned rail never flashes open.
+    if (!readPinned()) { root.classList.add("shake-rail-collapsed"); }
 
     // ------------------------------------------------------------------
     // 2. Confirmation prompt for destructive POST forms. The message comes from the
@@ -49,13 +54,14 @@
         var rail = document.querySelector("[data-shake-rail]");
         if (!rail) { return; }
         var backdrop = document.querySelector(".shake-rail-backdrop");
+        var workspace = document.querySelector(".page-wrapper");
         var openers = document.querySelectorAll("[data-shake-drawer-open]");
         var pin = rail.querySelector("[data-shake-pin]");
         var lastOpener = null;
 
         function syncPin() {
             if (!pin) { return; }
-            var pinned = root.classList.contains("shake-rail-pinned");
+            var pinned = !root.classList.contains("shake-rail-collapsed");
             pin.setAttribute("aria-pressed", pinned ? "true" : "false");
             var label = pinned ? "Let the sidebar collapse" : "Keep the sidebar open";
             pin.setAttribute("aria-label", label);
@@ -70,8 +76,8 @@
 
         if (pin) {
             pin.addEventListener("click", function (event) {
-                var pinned = !root.classList.contains("shake-rail-pinned");
-                root.classList.toggle("shake-rail-pinned", pinned);
+                var pinned = root.classList.contains("shake-rail-collapsed");
+                root.classList.toggle("shake-rail-collapsed", !pinned);
                 writePinned(pinned);
                 syncPin();
                 // A mouse click leaves focus on the button; drop it so :focus-within does not hold the rail open.
@@ -83,6 +89,10 @@
             rail.classList.toggle("is-open", open);
             root.classList.toggle("shake-drawer-open", open);
             if (backdrop) { backdrop.hidden = !open; }
+            // Keep Tab inside the open drawer: the workspace behind the backdrop is inert until it closes.
+            if (workspace) {
+                if (open) { workspace.setAttribute("inert", ""); } else { workspace.removeAttribute("inert"); }
+            }
             Array.prototype.forEach.call(openers, function (btn) { btn.setAttribute("aria-expanded", open ? "true" : "false"); });
             if (open) {
                 var first = rail.querySelector(".shake-rail-link");
@@ -169,6 +179,16 @@
         return tag === "input" || tag === "textarea" || tag === "select" || el.isContentEditable;
     }
 
+    // ------------------------------------------------------------------
+    // 7. Select a read-only value on focus (replaces the inline onfocus handler on the new API token).
+    // ------------------------------------------------------------------
+    function initSelectOnFocus() {
+        document.addEventListener("focusin", function (event) {
+            var el = event.target;
+            if (el && el.matches && el.matches("[data-shake-select-on-focus]") && el.select) { el.select(); }
+        });
+    }
+
     function initSearchShortcut() {
         var input = document.querySelector("[data-shake-search-shortcut]");
         if (!input) { return; }
@@ -224,6 +244,15 @@
                     }
                     row.hidden = !match;
                     if (match) { shown += 1; }
+                });
+                // Lane grouping: the lane label shows on the first VISIBLE row of each lane, so it
+                // follows the filter instead of disappearing with a hidden first row.
+                var lastLane = null;
+                Array.prototype.forEach.call(rows, function (row) {
+                    var lane = row.getAttribute("data-lane");
+                    if (lane === null || row.hidden) { return; }
+                    row.classList.toggle("is-lane-first", lane !== lastLane);
+                    lastLane = lane;
                 });
                 if (counter) { counter.textContent = String(shown); }
                 if (noMatch) { noMatch.hidden = shown !== 0; }
@@ -286,6 +315,8 @@
         var summary = form.querySelector("[data-shake-file-summary]");
         var steps = document.querySelectorAll("[data-shake-step]");
         var canEditFiles = typeof window.DataTransfer === "function";
+        // The styled "Choose files" button replaces the native input only once this script is running.
+        zone.classList.add("is-enhanced");
 
         function setStep(current) {
             Array.prototype.forEach.call(steps, function (step) {
@@ -374,11 +405,66 @@
         render();
     }
 
+    // ------------------------------------------------------------------
+    // 8. Password show / hide. The input is wrapped, never renamed or replaced, so the form posts
+    //    exactly as before and Django's aria-describedby targets still resolve.
+    // ------------------------------------------------------------------
+    function initPasswordToggles() {
+        Array.prototype.forEach.call(document.querySelectorAll('input[type="password"]'), function (input) {
+            if (input.closest(".shake-password")) { return; }
+            var wrap = document.createElement("div");
+            wrap.className = "shake-password";
+            input.parentNode.insertBefore(wrap, input);
+            wrap.appendChild(input);
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "shake-password-toggle";
+            btn.setAttribute("aria-pressed", "false");
+            btn.setAttribute("aria-label", "Show password");
+            btn.setAttribute("data-shake-password-toggle", "");
+            var icon = document.createElement("i");
+            icon.className = "ti ti-eye";
+            icon.setAttribute("aria-hidden", "true");
+            btn.appendChild(icon);
+            btn.addEventListener("click", function () {
+                var show = input.type === "password";
+                input.type = show ? "text" : "password";
+                btn.setAttribute("aria-pressed", show ? "true" : "false");
+                btn.setAttribute("aria-label", show ? "Hide password" : "Show password");
+                icon.className = "ti " + (show ? "ti-eye-off" : "ti-eye");
+            });
+            wrap.appendChild(btn);
+        });
+    }
+
+    // ------------------------------------------------------------------
+    // 9. Scroll reveal. Blocks are visible by default; the hidden state in shake-theme.css needs
+    //    html.shake-reveal-armed, which is set only when IntersectionObserver exists and the
+    //    visitor has not asked for reduced motion. Each block reveals once, then is left alone.
+    // ------------------------------------------------------------------
+    function initReveal() {
+        var blocks = document.querySelectorAll("[data-shake-reveal]");
+        if (!blocks.length || !("IntersectionObserver" in window)) { return; }
+        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) { return; }
+        var observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (!entry.isIntersecting) { return; }
+                entry.target.classList.add("is-visible");
+                observer.unobserve(entry.target);
+            });
+        }, { rootMargin: "0px 0px -8% 0px" });
+        Array.prototype.forEach.call(blocks, function (block) { observer.observe(block); });
+        root.classList.add("shake-reveal-armed");
+    }
+
     onReady(function () {
         initRail();
         initCopy();
         initSearchShortcut();
+        initSelectOnFocus();
         initLedger();
         initUpload();
+        initPasswordToggles();
+        initReveal();
     });
 })();

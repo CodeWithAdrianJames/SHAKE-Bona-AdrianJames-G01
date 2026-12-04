@@ -1,0 +1,28 @@
+{% comment %}
+Flash messages as alerts: a bold title (the message's first sentence) and a lighter detail line.
+On a page with a bound, invalid `form`, an error alert whose detail is a generic "review the errors below"
+says how many fields are highlighted instead. Pages that place alerts themselves (narrow form columns)
+empty {% block messages %} in base.html and include this partial where the alert belongs.
+Optional: `summary_detail` replaces the detail line of error alerts (e.g. the upload page's own next step).
+{% endcomment %}{% load shake_ui %}{% if messages %}
+<div class="shake-messages" aria-live="polite">
+    {% for message in messages %}
+    {% with title=message|alert_title detail=message|alert_detail error_count=form|field_error_count %}
+    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+        {% if 'success' in message.tags %}<i class="ti ti-circle-check shake-alert-icon" aria-hidden="true"></i>{% elif 'danger' in message.tags %}<i class="ti ti-alert-circle shake-alert-icon" aria-hidden="true"></i>{% elif 'warning' in message.tags %}<i class="ti ti-alert-triangle shake-alert-icon" aria-hidden="true"></i>{% else %}<i class="ti ti-info-circle shake-alert-icon" aria-hidden="true"></i>{% endif %}
+        <div class="shake-alert-body">
+            <span class="shake-alert-title">{{ title }}</span>
+            {% if 'danger' in message.tags and summary_detail %}
+                <span class="shake-alert-detail">{{ summary_detail }}</span>
+            {% elif 'danger' in message.tags and error_count and detail|is_generic_form_detail %}
+                <span class="shake-alert-detail">{% if error_count == 1 %}Please fix the highlighted field below.{% else %}Please review and fix the {{ error_count }} highlighted fields below.{% endif %}</span>
+            {% elif detail %}
+                <span class="shake-alert-detail">{{ detail }}</span>
+            {% endif %}
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Dismiss"></button>
+    </div>
+    {% endwith %}
+    {% endfor %}
+</div>
+{% endif %}

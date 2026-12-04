@@ -1,3 +1,4 @@
+import re
 from datetime import date
 from decimal import Decimal
 
@@ -18,6 +19,116 @@ from contracts.models import (
 )
 from contracts.services.pipeline import ensure_default_carriers
 from dashboard.views import UNAUTHORIZED_DASHBOARD_MESSAGE, role_required
+
+
+class LandingPageTests(TestCase):
+    """
+    Batch B9: `/` renders the public landing page for signed-out visitors and keeps
+    redirecting signed-in users to their role dashboard.
+    """
+
+    password = "Str0ngShake!2026"
+
+    def setUp(self):
+        self.admin_user = CustomUser.objects.create_user(
+            username="landing_admin",
+            email="landing-admin@shake.local",
+            password=self.password,
+            role=CustomUser.Role.ADMIN,
+        )
+        self.encoder_user = CustomUser.objects.create_user(
+            username="landing_encoder",
+            email="landing-encoder@shake.local",
+            password=self.password,
+            role=CustomUser.Role.ENCODER,
+        )
+
+    def _landing(self):
+        response = self.client.get(reverse("dashboard"))
+        self.assertEqual(response.status_code, 200)
+        return response, response.content.decode()
+
+    def test_anonymous_root_renders_landing_page(self):
+        response, _ = self._landing()
+        self.assertTemplateUsed(response, "dashboard/landing.html")
+        self.assertTemplateNotUsed(response, "registration/login.html")
+        self.assertContains(response, "Shake the contract loose.", html=False)
+        for heading in (
+            "From carrier PDF to",
+            "Built for the way",
+            "One contract,",
+            "never leave",
+            "Shake your first contract loose.",
+        ):
+            with self.subTest(heading=heading):
+                self.assertContains(response, heading)
+        # Guests get the public page, not the signed-in shell.
+        self.assertNotContains(response, 'id="shake-rail"')
+        self.assertNotContains(response, reverse("profile"))
+
+    def test_landing_ctas_link_to_login_and_register(self):
+        response, html = self._landing()
+        login_href = f'href="{reverse("login")}"'
+        register_href = f'href="{reverse("register")}"'
+        # Top bar + closing CTA + footer each link to sign in; create account also on the hero CTA.
+        self.assertGreaterEqual(html.count(login_href), 3)
+        self.assertGreaterEqual(html.count(register_href), 4)
+        self.assertEqual(self.client.get(reverse("login")).status_code, 200)
+        self.assertEqual(self.client.get(reverse("register")).status_code, 200)
+
+    def test_every_in_page_anchor_has_a_target(self):
+        _, html = self._landing()
+        anchors = set(re.findall(r'href="#([^"]+)"', html))
+        self.assertTrue({"how-it-works", "features", "export-formats", "security"} <= anchors)
+        for anchor in anchors:
+            with self.subTest(anchor=anchor):
+                self.assertIn(f'id="{anchor}"', html)
+
+    def test_landing_has_no_dead_or_external_links(self):
+        _, html = self._landing()
+        hrefs = re.findall(r'href="([^"]*)"', html)
+        self.assertTrue(hrefs)
+        for href in hrefs:
+            with self.subTest(href=href):
+                self.assertNotIn(href, ("", "#"))
+                self.assertFalse(href.startswith(("http://", "https://", "//")))
+                if not href.startswith("#"):
+                    self.assertTrue(href.startswith("/"))
+
+    def test_landing_is_offline_and_free_of_inline_styles_and_handlers(self):
+        _, html = self._landing()
+        self.assertNotRegex(html, r'src="(https?:)?//')
+        self.assertNotIn("fonts.googleapis", html)
+        self.assertNotRegex(html, r'\sstyle="')
+        self.assertNotRegex(html, r"<style[\s>]")
+        self.assertNotRegex(html, r'\son[a-z]+="')
+        self.assertNotRegex(html, r"<script(?![^>]*\ssrc=)[^>]*>")
+
+    def test_authenticated_root_redirects_to_role_dashboard(self):
+        for user, target in (
+            (self.encoder_user, reverse("encoder_dashboard")),
+            (self.admin_user, reverse("admin_dashboard")),
+        ):
+            with self.subTest(role=user.role):
+                self.client.force_login(user)
+                response = self.client.get(reverse("dashboard"))
+                self.assertRedirects(response, target)
+                self.client.logout()
+
+    def test_signing_in_never_shows_the_landing_page(self):
+        response = self.client.post(
+            reverse("login"),
+            {"email": self.encoder_user.email, "password": self.password},
+            follow=True,
+        )
+        self.assertRedirects(response, reverse("encoder_dashboard"))
+        self.assertTemplateNotUsed(response, "dashboard/landing.html")
+        # Coming back to `/` in the same session goes straight to the workspace.
+        self.assertRedirects(self.client.get(reverse("dashboard")), reverse("encoder_dashboard"))
+
+    def test_dashboard_root_still_requires_login(self):
+        url = reverse("dashboard_root")
+        self.assertRedirects(self.client.get(url), f"{reverse('login')}?next={url}")
 
 
 class RoleBasedDashboardAccessTests(TestCase):
@@ -48,7 +159,8 @@ class RoleBasedDashboardAccessTests(TestCase):
         )
 
     def test_unauthenticated_visitors_redirect_to_login(self):
-        for route_name in ("dashboard", "admin_dashboard", "encoder_dashboard"):
+        # `/` (name "dashboard") is the public landing page; see LandingPageTests.
+        for route_name in ("dashboard_root", "admin_dashboard", "encoder_dashboard"):
             with self.subTest(route=route_name):
                 target_url = reverse(route_name)
                 response = self.client.get(target_url)

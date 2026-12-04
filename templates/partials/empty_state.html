@@ -1,10 +1,14 @@
 {% comment %}
-Empty state built on the "3 · Structured" divided-row glyph.
+Empty state: an icon well (the "3 · Structured" divided-row glyph by default, or a Tabler icon via `icon`),
+a title, and a message that names the next step.
 Usage: {% include "partials/empty_state.html" with title="No contracts yet" message="..." %}
-Optional: action_url + action_label (+ action_icon) for a single Tide call to action.
-{% endcomment %}<div class="shake-empty">
-    {% include "partials/shake_state.html" with state="structured" large=True %}
+Optional: icon="ti-zoom-cancel" swaps the glyph for a Tabler icon (e.g. a no-match search);
+action_url + action_label (+ action_icon) add one call to action, and action_style="secondary" renders it as a
+quiet outline button (e.g. "Reset filters"). Omit the action when the page or card header already offers it.
+compact=True gives the small variant for side cards and secondary tables.
+{% endcomment %}<div class="shake-empty{% if compact %} shake-empty-sm{% endif %}">
+    <span class="shake-empty-icon" aria-hidden="true">{% if icon %}<i class="ti {{ icon }}"></i>{% else %}{% include "partials/shake_state.html" with state="structured" %}{% endif %}</span>
     {% if title %}<div class="shake-empty-title">{{ title }}</div>{% endif %}
     {% if message %}<p>{{ message }}</p>{% endif %}
-    {% if action_url %}<a href="{{ action_url }}" class="btn btn-primary btn-sm mt-1"><i class="ti {{ action_icon|default:'ti-file-upload' }} me-1"></i>{{ action_label }}</a>{% endif %}
+    {% if action_url %}<a href="{{ action_url }}" class="btn {% if action_style == 'secondary' %}btn-outline-secondary{% else %}btn-primary{% endif %}{% if compact %} btn-sm{% endif %}"><i class="ti {{ action_icon|default:'ti-file-upload' }}" aria-hidden="true"></i>{{ action_label }}</a>{% endif %}
 </div>

@@ -1,0 +1,372 @@
+{% extends "base.html" %}
+
+{% block title %}SHAKE — Ocean freight contract extraction that stays on your workstation{% endblock %}
+
+{% block page %}
+{% url 'login' as login_url %}{% url 'register' as register_url %}
+<div class="shake-landing">
+    <a class="shake-lp-skip" href="#main">Skip to content</a>
+
+    <!-- Public top bar: lockup, in-page section links (992px+), sign in and create account. -->
+    <header class="shake-lp-nav">
+        <div class="shake-lp-container shake-lp-nav-inner">
+            {% url 'dashboard' as home_url %}
+            {% include "partials/shake_lockup.html" with tone="light" scale="lg" href=home_url %}
+            <nav class="shake-lp-nav-links" aria-label="Page sections">
+                <a href="#how-it-works">How it works</a>
+                <a href="#features">Features</a>
+                <a href="#export-formats">Export formats</a>
+                <a href="#security">Security</a>
+            </nav>
+            <div class="shake-lp-nav-actions">
+                <a class="shake-lp-signin" href="{{ login_url }}">Sign in</a>
+                <a class="btn btn-primary" href="{{ register_url }}">Create account<i class="ti ti-chevron-right" aria-hidden="true"></i></a>
+            </div>
+        </div>
+    </header>
+
+    <main id="main">
+        <!-- Hero -->
+        <section class="shake-lp-hero" aria-labelledby="lp-hero-title">
+            <div class="shake-lp-container shake-lp-hero-grid">
+                <div class="shake-lp-hero-copy">
+                    <h1 id="lp-hero-title" class="shake-lp-display">Shake the contract loose. <span>Let the data settle.</span></h1>
+                    <p class="shake-lp-lede">SHAKE turns carrier service-contract PDFs into clean, structured rate rows, with tables stitched across pages, metadata bound, and everything parsed on your own workstation.</p>
+                    <a class="btn btn-primary btn-lg shake-lp-hero-cta" href="{{ register_url }}"><i class="ti ti-file-upload" aria-hidden="true"></i>Get started</a>
+                    <ul class="shake-lp-proof">
+                        <li><i class="ti ti-device-desktop" aria-hidden="true"></i>100% local parsing</li>
+                        <li><i class="ti ti-hash" aria-hidden="true"></i>SHA-256 duplicate protection</li>
+                        <li><i class="ti ti-box" aria-hidden="true"></i>20GP · 40GP · 40HC · 45HC</li>
+                    </ul>
+                </div>
+                <div class="shake-lp-hero-art">
+                    {% include "partials/landing_document_art.html" %}
+                </div>
+            </div>
+
+            <!-- Product preview: a static, decorative render of the contract detail screen. -->
+            <div class="shake-lp-container">
+                <div class="shake-lp-shot" role="img" aria-label="Preview of the SHAKE contract detail screen: contract NYC0154N25 from Mediterranean Shipping Company, extracted into 16 freight rates and 3 arbitrary charges, with export to XLSX, CSV and JSON.">
+                    <div class="shake-lp-shot-app">
+                        <div class="shake-lp-shot-rail">
+                            {% include "partials/shake_lockup.html" with tone="light" scale="sm" %}
+                            <span class="shake-lp-shot-group">Workspace</span>
+                            <span class="shake-lp-shot-link"><i class="ti ti-layout-grid"></i>Dashboard</span>
+                            <span class="shake-lp-shot-link is-active"><i class="ti ti-file-text"></i>Contracts</span>
+                            <span class="shake-lp-shot-link"><i class="ti ti-file-upload"></i>Upload PDF</span>
+                            <span class="shake-lp-shot-group">Account</span>
+                            <span class="shake-lp-shot-link"><i class="ti ti-user-circle"></i>Profile</span>
+                            <span class="shake-lp-shot-link"><i class="ti ti-logout"></i>Sign out</span>
+                        </div>
+                        <div class="shake-lp-shot-main">
+                            <div class="shake-lp-shot-top">
+                                <span class="shake-lp-shot-crumbs">Contracts / <strong>NYC0154N25</strong></span>
+                                <span class="shake-lp-shot-user">
+                                    <span><strong>Hi, Jordan</strong><span>Freight Analyst / Encoder</span></span>
+                                    <span class="shake-avatar-fallback">JL</span>
+                                </span>
+                            </div>
+                            <div class="shake-lp-shot-head">
+                                <div>
+                                    <div class="shake-lp-shot-title">
+                                        <span class="font-mono-data">NYC0154N25</span>
+                                        <span class="shake-chip shake-chip-carrier">MSCU</span>
+                                        <span class="shake-pill shake-pill-verified">Extracted</span>
+                                    </div>
+                                    <span class="shake-lp-shot-sub">Mediterranean Shipping Company · Transpacific Eastbound (TPEB)</span>
+                                </div>
+                                <div class="shake-lp-shot-actions">
+                                    <span class="shake-lp-shot-seg">
+                                        <span class="is-primary"><i class="ti ti-file-spreadsheet"></i>Export XLSX</span>
+                                        <span><i class="ti ti-file-text"></i>CSV</span>
+                                        <span><i class="ti ti-braces"></i>JSON</span>
+                                    </span>
+                                    <span class="shake-lp-shot-btn"><i class="ti ti-pencil"></i>Edit metadata</span>
+                                    <span class="shake-lp-shot-btn"><i class="ti ti-archive"></i>Archive</span>
+                                </div>
+                            </div>
+                            <div class="shake-lp-shot-card">
+                                <div class="shake-lp-shot-meta">
+                                    <div>
+                                        <span class="shake-lp-shot-key"><i class="ti ti-building-warehouse"></i>Carrier &amp; code</span>
+                                        <span class="shake-lp-shot-carrier"><span class="shake-chip shake-chip-carrier">MSCU</span><strong>Mediterranean Shipping Company</strong></span>
+                                        <span class="shake-lp-shot-mono">Batch BATCH-2026-11-0001</span>
+                                    </div>
+                                    <div>
+                                        <span class="shake-lp-shot-key"><i class="ti ti-calendar"></i>Validity window</span>
+                                        <strong class="font-mono-data">2026-01-01 → 2026-12-31</strong>
+                                        <span class="shake-lp-shot-note">Effective → expiration</span>
+                                    </div>
+                                    <div>
+                                        <span class="shake-lp-shot-key"><i class="ti ti-list-details"></i>Extracted line items</span>
+                                        <span class="shake-lp-shot-counts">
+                                            <span><strong>16</strong><span class="shake-lp-shot-note">Freight rates</span></span>
+                                            <span><strong>3</strong><span class="shake-lp-shot-note">Arbitrary charges</span></span>
+                                        </span>
+                                    </div>
+                                    <div>
+                                        <span class="shake-lp-shot-key"><i class="ti ti-file-text"></i>Source file &amp; SHA-256</span>
+                                        <strong>MSC_TPEB_2026_service_contract.pdf</strong>
+                                        <span class="shake-lp-shot-note">12 pages · 825.4 KB</span>
+                                        <span class="shake-lp-shot-hash"><span class="shake-chip shake-chip-muted">fb5ca5cffebe…2173f6</span><span class="shake-lp-shot-copy"><i class="ti ti-copy"></i>Copy</span></span>
+                                    </div>
+                                </div>
+                                <div class="shake-lp-shot-scope">
+                                    <span class="shake-lp-shot-key"><i class="ti ti-route"></i>Trade scope &amp; commodity</span>
+                                    <strong>Transpacific Eastbound (TPEB)</strong>
+                                    <span class="shake-lp-shot-note">· FAK: Freight All Kinds, excluding hazardous cargo</span>
+                                </div>
+                            </div>
+                            <div class="shake-lp-shot-card">
+                                <div class="shake-lp-shot-rates-head">
+                                    <span>
+                                        <strong>Base ocean freight rates</strong>
+                                        <span class="shake-lp-shot-note">Port-to-port base rates · Verified ≥ 0.900 confidence</span>
+                                    </span>
+                                    <span class="shake-lp-shot-add"><i class="ti ti-plus"></i>Add rate row</span>
+                                </div>
+                                <div class="shake-lp-shot-toolbar">
+                                    <span class="shake-lp-shot-note">Showing <strong>16</strong> of 16 rates</span>
+                                    <span class="shake-lp-shot-search"><i class="ti ti-search"></i>Search port, code, or amount<kbd>/</kbd></span>
+                                    <span class="shake-lp-shot-segs"><span class="is-active">All</span><span>20GP</span><span>40GP</span><span>40HC</span><span>45HC</span></span>
+                                    <span class="shake-lp-shot-select">All confidence<i class="ti ti-chevron-down"></i></span>
+                                </div>
+                                <div class="shake-lp-shot-table">
+                                    <div class="shake-lp-shot-row is-head">
+                                        <span>Lane (origin → destination)</span><span>Equipment</span><span>Rate &amp; currency</span><span>Source · notes</span><span>Confidence</span><span>Actions</span>
+                                    </div>
+                                    <div class="shake-lp-shot-row">
+                                        <span><span class="shake-lp-shot-lane"><span class="shake-chip shake-chip-port">PHMNL</span><i class="ti ti-arrow-right"></i><span class="shake-chip shake-chip-port">USLAX</span></span><span class="shake-lp-shot-note">Manila → Los Angeles</span></span>
+                                        <span><span class="shake-chip shake-chip-equipment">20GP</span></span>
+                                        <span class="shake-lp-shot-amount"><span>USD</span>1,951.50</span>
+                                        <span class="shake-lp-shot-note">Row #1 · p. 3</span>
+                                        <span><span class="shake-pill shake-pill-verified">Verified <span class="font-mono-data">0.962</span></span></span>
+                                        <span class="shake-lp-shot-icons"><i class="ti ti-pencil"></i><i class="ti ti-trash"></i></span>
+                                    </div>
+                                    <div class="shake-lp-shot-row">
+                                        <span></span>
+                                        <span><span class="shake-chip shake-chip-equipment">40GP</span></span>
+                                        <span class="shake-lp-shot-amount"><span>USD</span>2,452.00</span>
+                                        <span class="shake-lp-shot-note">Row #2 · p. 3</span>
+                                        <span><span class="shake-pill shake-pill-verified">Verified <span class="font-mono-data">0.962</span></span></span>
+                                        <span class="shake-lp-shot-icons"><i class="ti ti-pencil"></i><i class="ti ti-trash"></i></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- How it works -->
+        <section class="shake-lp-section" id="how-it-works" aria-labelledby="lp-how-title">
+            <div class="shake-lp-container">
+                <div class="shake-lp-section-head" data-shake-reveal>
+                    <p class="shake-lp-eyebrow">How it works</p>
+                    <h2 id="lp-how-title" class="shake-lp-heading">From carrier PDF to <span>clean rate rows</span></h2>
+                    <p class="shake-lp-section-sub">Three steps, one workstation. Upload a vector-text contract, let SHAKE parse it, then review and export.</p>
+                </div>
+                <ol class="shake-lp-steps">
+                    <li class="shake-lp-step" data-shake-reveal>
+                        {% include "partials/landing_step_glyph.html" with kind="raw" %}
+                        <span class="shake-lp-step-tag">01 · Raw</span>
+                        <h3>Upload the contract</h3>
+                        <p>Drop one or many vector-text PDFs into a batch. SHAKE auto-detects the carrier from the header text, or you pick an active carrier profile.</p>
+                        <span class="shake-lp-step-arrow" aria-hidden="true"><i class="ti ti-arrow-right"></i></span>
+                    </li>
+                    <li class="shake-lp-step is-current" data-shake-reveal>
+                        {% include "partials/landing_step_glyph.html" with kind="shake" %}
+                        <span class="shake-lp-step-tag">02 · SHAKE</span>
+                        <h3>Let it shake loose</h3>
+                        <p>The offline engine reads the vector text, stitches tables that break across pages, and binds header metadata to the contract.</p>
+                        <span class="shake-lp-step-arrow" aria-hidden="true"><i class="ti ti-arrow-right"></i></span>
+                    </li>
+                    <li class="shake-lp-step" data-shake-reveal>
+                        {% include "partials/landing_step_glyph.html" with kind="structured" %}
+                        <span class="shake-lp-step-tag">03 · Structured</span>
+                        <h3>Review and export</h3>
+                        <p>Clean base rates and arbitrary charges settle into rows you can check, edit, and export as XLSX, CSV, or JSON.</p>
+                    </li>
+                </ol>
+            </div>
+        </section>
+
+        <!-- Features -->
+        <section class="shake-lp-section shake-lp-section-tight" id="features" aria-labelledby="lp-features-title">
+            <div class="shake-lp-container">
+                <div class="shake-lp-section-head" data-shake-reveal>
+                    <p class="shake-lp-eyebrow">Features</p>
+                    <h2 id="lp-features-title" class="shake-lp-heading">Built for the way <span>rate contracts</span> really look</h2>
+                    <p class="shake-lp-section-sub">Every carrier formats its PDFs differently. SHAKE handles the messy parts so analysts can focus on checking the numbers.</p>
+                </div>
+                <div class="shake-lp-grid">
+                    <article class="shake-lp-card" data-shake-reveal>
+                        <span class="shake-icon-well shake-lp-well"><i class="ti ti-route" aria-hidden="true"></i></span>
+                        <h3>Tables stitched across pages</h3>
+                        <p>Rate rows that break over a page boundary are rejoined and tagged with their source pages.</p>
+                        <div class="shake-lp-tags"><span class="shake-chip shake-chip-port">Row #8 · p. 3–4</span></div>
+                    </article>
+                    <article class="shake-lp-card" data-shake-reveal>
+                        <span class="shake-icon-well shake-lp-well"><i class="ti ti-zoom-scan" aria-hidden="true"></i></span>
+                        <h3>Carrier auto-detect</h3>
+                        <p>Recognises the carrier from PDF header text, or lets you force a specific active profile.</p>
+                        <div class="shake-lp-tags"><span class="shake-chip shake-chip-carrier">CMDU</span><span class="shake-chip shake-chip-carrier">COSU</span><span class="shake-chip shake-chip-carrier">MAEU</span><span class="shake-chip shake-chip-carrier">MSCU</span></div>
+                    </article>
+                    <article class="shake-lp-card" data-shake-reveal>
+                        <span class="shake-icon-well shake-lp-well"><i class="ti ti-circle-check" aria-hidden="true"></i></span>
+                        <h3>Confidence you can review</h3>
+                        <p>Every extracted rate carries a confidence score. Rows under 0.900 are flagged for a second look.</p>
+                        <div class="shake-lp-tags"><span class="shake-chip shake-chip-verified">Verified 0.962</span><span class="shake-chip shake-chip-review">Needs review 0.814</span></div>
+                    </article>
+                    <article class="shake-lp-card" data-shake-reveal>
+                        <span class="shake-icon-well shake-lp-well"><i class="ti ti-scale" aria-hidden="true"></i></span>
+                        <h3>Business rules built in</h3>
+                        <p>Positive rates, distinct origin and destination ports, and valid date ranges are enforced on every edit.</p>
+                        <div class="shake-lp-tags"><span class="shake-chip shake-chip-port">Positive rates</span><span class="shake-chip shake-chip-port">Distinct ports</span><span class="shake-chip shake-chip-port">Valid dates</span></div>
+                    </article>
+                    <article class="shake-lp-card" data-shake-reveal>
+                        <span class="shake-icon-well shake-lp-well"><i class="ti ti-shield-check" aria-hidden="true"></i></span>
+                        <h3>Duplicate &amp; scan protection</h3>
+                        <p>SHA-256 fingerprints block re-ingesting the same PDF. Scanned, image-only files are rejected with a clear diagnostic.</p>
+                        <div class="shake-lp-tags"><span class="shake-chip shake-chip-port">SHA-256</span><span class="shake-chip shake-chip-port">Vector text only</span></div>
+                    </article>
+                    <article class="shake-lp-card" data-shake-reveal>
+                        <span class="shake-icon-well shake-lp-well"><i class="ti ti-users" aria-hidden="true"></i></span>
+                        <h3>Roles and audit trail</h3>
+                        <p>Freight Analysts / Encoders process contracts; Operations Admins manage users and carriers. Every export is logged.</p>
+                        <div class="shake-lp-tags"><span class="shake-chip shake-chip-verified">Encoder</span><span class="shake-chip shake-chip-verified">Operations Admin</span></div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- Export formats -->
+        <section class="shake-lp-section shake-lp-section-wash" id="export-formats" aria-labelledby="lp-export-title">
+            <div class="shake-lp-container">
+                <div class="shake-lp-section-head" data-shake-reveal>
+                    <p class="shake-lp-eyebrow">Export formats</p>
+                    <h2 id="lp-export-title" class="shake-lp-heading">One contract, <span>three clean outputs</span></h2>
+                    <p class="shake-lp-section-sub">Export any extracted contract in the format your team already works with. Every download is recorded in the export audit log.</p>
+                </div>
+                <div class="shake-lp-grid">
+                    <article class="shake-lp-card shake-lp-format" data-shake-reveal>
+                        <span class="shake-lp-ext">.xlsx</span>
+                        <h3>Unified Excel Workbook</h3>
+                        <p>Three normalized tabs, ready for pricing models and tariff uploads.</p>
+                        <ul class="shake-lp-checks">
+                            <li><i class="ti ti-check" aria-hidden="true"></i>Rates</li>
+                            <li><i class="ti ti-check" aria-hidden="true"></i>Origin arbitraries</li>
+                            <li><i class="ti ti-check" aria-hidden="true"></i>Destination arbitraries</li>
+                        </ul>
+                    </article>
+                    <article class="shake-lp-card shake-lp-format" data-shake-reveal>
+                        <span class="shake-lp-ext">.csv</span>
+                        <h3>Flattened Relational Feed</h3>
+                        <p>UTF-8 delimited rows with canonical rate columns for databases and BI tools.</p>
+                        <ul class="shake-lp-checks">
+                            <li><i class="ti ti-check" aria-hidden="true"></i>UTF-8 delimited</li>
+                            <li><i class="ti ti-check" aria-hidden="true"></i>Canonical rate columns</li>
+                            <li><i class="ti ti-check" aria-hidden="true"></i>One row per rate</li>
+                        </ul>
+                    </article>
+                    <article class="shake-lp-card shake-lp-format" data-shake-reveal>
+                        <span class="shake-lp-ext">.json</span>
+                        <h3>Canonical Document AST</h3>
+                        <p>A hierarchical document with contract metadata, rates, and arbitrary charges.</p>
+                        <ul class="shake-lp-checks">
+                            <li><i class="ti ti-check" aria-hidden="true"></i>Contract metadata</li>
+                            <li><i class="ti ti-check" aria-hidden="true"></i>Rates &amp; arbitrary charges</li>
+                            <li><i class="ti ti-check" aria-hidden="true"></i>Hierarchical schema</li>
+                        </ul>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- Security -->
+        <section class="shake-lp-section shake-lp-section-flush" id="security" aria-labelledby="lp-security-title">
+            <div class="shake-lp-container">
+                <div class="shake-lp-tide" data-shake-reveal>
+                    <div class="shake-lp-tide-copy">
+                        <h2 id="lp-security-title" class="shake-lp-heading">Your contracts <span>never leave</span> the workstation.</h2>
+                        <p>Service contracts hold confidential pricing. SHAKE is built to run fully offline, so sensitive rate data stays on the machine that processes it.</p>
+                        <dl class="shake-lp-stats">
+                            <div><dt>local parsing</dt><dd>100%</dd></div>
+                            <div><dt>cloud OCR or LLM calls</dt><dd>0</dd></div>
+                            <div><dt>target per 50-page PDF</dt><dd>&lt; 1.8 s</dd></div>
+                        </dl>
+                    </div>
+                    <ul class="shake-lp-tide-list">
+                        <li>
+                            <span class="shake-lp-tide-well"><i class="ti ti-cpu" aria-hidden="true"></i></span>
+                            <div><h3>Air-gapped engine</h3><p>The OpenDataLoader AST Engine runs entirely offline, with no external services.</p></div>
+                        </li>
+                        <li id="local-api">
+                            <span class="shake-lp-tide-well"><i class="ti ti-server-2" aria-hidden="true"></i></span>
+                            <div><h3>Loopback-only API</h3><p>Scripts call the local API with bearer tokens; it only answers 127.0.0.1 and ::1.</p></div>
+                        </li>
+                        <li>
+                            <span class="shake-lp-tide-well"><i class="ti ti-key" aria-hidden="true"></i></span>
+                            <div><h3>Self-managed tokens</h3><p>Generate, label, and revoke your own local API tokens from your profile.</p></div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Closing call to action -->
+        <section class="shake-lp-section shake-lp-section-cta" aria-labelledby="lp-cta-title">
+            <div class="shake-lp-container">
+                <div class="shake-lp-cta" data-shake-reveal>
+                    <div>
+                        <h2 id="lp-cta-title" class="shake-lp-heading">Shake your first contract loose.</h2>
+                        <p>Create a Freight Analyst / Encoder account and upload your first carrier PDF.</p>
+                    </div>
+                    <div class="shake-lp-cta-actions">
+                        <a class="btn btn-primary btn-lg" href="{{ register_url }}">Create account<i class="ti ti-arrow-right" aria-hidden="true"></i></a>
+                        <a class="btn btn-outline-primary btn-lg" href="{{ login_url }}"><i class="ti ti-login-2" aria-hidden="true"></i>Sign in</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="shake-lp-footer">
+        <div class="shake-lp-container">
+            <div class="shake-lp-footer-grid">
+                <div class="shake-lp-footer-brand">
+                    {% include "partials/shake_lockup.html" with tone="light" %}
+                    <p>Structured Handling and Automated Knowledge Extraction for ocean freight service contracts.</p>
+                </div>
+                <nav aria-labelledby="lp-foot-product">
+                    <h2 id="lp-foot-product">Product</h2>
+                    <ul>
+                        <li><a href="#how-it-works">How it works</a></li>
+                        <li><a href="#features">Features</a></li>
+                        <li><a href="#export-formats">Export formats</a></li>
+                    </ul>
+                </nav>
+                <nav aria-labelledby="lp-foot-trust">
+                    <h2 id="lp-foot-trust">Trust</h2>
+                    <ul>
+                        <li><a href="#security">Security</a></li>
+                        <li><a href="#local-api">Local API</a></li>
+                    </ul>
+                </nav>
+                <nav aria-labelledby="lp-foot-account">
+                    <h2 id="lp-foot-account">Account</h2>
+                    <ul>
+                        <li><a href="{{ login_url }}">Sign in</a></li>
+                        <li><a href="{{ register_url }}">Create account</a></li>
+                    </ul>
+                </nav>
+            </div>
+            <div class="shake-lp-footer-base">
+                <span>&copy; {% now "Y" %} SHAKE</span>
+                <span class="shake-lp-footer-status"><span class="shake-rail-footer-dot" aria-hidden="true"></span>Runs locally. Contract data never leaves this device.</span>
+            </div>
+        </div>
+    </footer>
+</div>
+{% endblock %}

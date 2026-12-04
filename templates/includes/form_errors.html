@@ -1,11 +1,11 @@
 {% if form.non_field_errors %}
-    <div class="alert alert-danger d-flex align-items-start gap-2" role="alert">
-        <i class="ti ti-alert-octagon shake-alert-icon"></i>
-        <div>
+    <div class="alert alert-danger" role="alert">
+        <i class="ti ti-alert-circle shake-alert-icon" aria-hidden="true"></i>
+        <div class="shake-alert-body">
             {% for error in form.non_field_errors %}
-                <div>{{ error }}</div>
+                <span class="shake-alert-title">{{ error }}</span>
             {% endfor %}
         </div>
     </div>
 {% endif %}
-{% for hidden in form.hidden_fields %}{{ hidden }}{% for error in hidden.errors %}<div class="invalid-feedback d-block text-danger small">{{ error }}</div>{% endfor %}{% endfor %}
+{% for hidden in form.hidden_fields %}{{ hidden }}{% for error in hidden.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}{% endfor %}

@@ -1,24 +1,22 @@
 {% comment %}
-One form field, same markup as includes/form_fields.html, for sectioned layouts that place fields in rows.
+One form field: label, control, then errors and help (includes/field_feedback.html). Every form renders its
+visible fields through this partial, one by one inside <fieldset class="shake-form-block"> groups.
 Usage: {% include "includes/form_field.html" with field=form.contract_number %}
-Errors are anchored directly beneath the control; help text follows. The template that uses it must render
-form.non_field_errors itself and must render every field of the form (no field may be dropped).
+The template that uses it must include includes/form_errors.html (non-field errors and hidden fields) and must
+render every visible field of the form (no field may be dropped).
+Required fields carry no marker (Django sets the "required" attribute, which screen readers announce);
+optional fields get a quiet "Optional" tag at the end of the label, as in the reference screens.
+optional_inline=True keeps the tag next to the label text instead of the far edge (file pickers).
 {% endcomment %}{% if field.field.widget.input_type == 'checkbox' %}
-<div class="form-check mb-0 mt-md-4 pt-md-2">
+<div class="form-check mb-0">
     {{ field }}
-    <label for="{{ field.id_for_label }}" class="form-check-label fw-semibold small">{{ field.label }}</label>
-    {% for error in field.errors %}
-        <div class="invalid-feedback d-block text-danger small mt-1"><i class="ti ti-alert-circle me-1"></i>{{ error }}</div>
-    {% endfor %}
-    {% if field.help_text %}<div class="form-text small">{{ field.help_text }}</div>{% endif %}
+    <label for="{{ field.id_for_label }}" class="form-check-label">{{ field.label }}</label>
+    {% include "includes/field_feedback.html" %}
 </div>
 {% else %}
-<label for="{{ field.id_for_label }}" class="form-label mb-1">
-    {{ field.label }}{% if field.field.required %} <span class="text-danger" title="Required field">*</span>{% endif %}
+<label for="{{ field.id_for_label }}" class="form-label{% if optional_inline %} justify-content-start{% endif %}">
+    <span>{{ field.label }}{% if optional_inline and not field.field.required %}<span class="shake-optional shake-optional-inline">Optional</span>{% endif %}</span>{% if not optional_inline and not field.field.required %}<span class="shake-optional">Optional</span>{% endif %}
 </label>
 {{ field }}
-{% for error in field.errors %}
-    <div class="invalid-feedback d-block text-danger small mt-1"><i class="ti ti-alert-circle me-1"></i>{{ error }}</div>
-{% endfor %}
-{% if field.help_text %}<div class="form-text small">{{ field.help_text }}</div>{% endif %}
+{% include "includes/field_feedback.html" %}
 {% endif %}

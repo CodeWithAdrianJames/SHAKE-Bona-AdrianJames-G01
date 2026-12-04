@@ -110,8 +110,15 @@ class RegistrationAndAuthTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Invalid email or password")
 
+    def test_root_renders_landing_page_with_auth_links_for_anonymous_user(self):
+        response = self.client.get(reverse("dashboard"))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "dashboard/landing.html")
+        self.assertContains(response, f'href="{reverse("login")}"')
+        self.assertContains(response, f'href="{reverse("register")}"')
+
     def test_protected_dashboard_redirects_anonymous_user_to_login(self):
-        dashboard_url = reverse("dashboard")
+        dashboard_url = reverse("dashboard_root")
         response = self.client.get(dashboard_url)
         self.assertRedirects(response, f"{reverse('login')}?next={dashboard_url}")
 
@@ -473,7 +480,7 @@ class UserProfileTests(TestCase):
 
     def test_profile_update_fields_and_photo_upload(self):
         self.client.force_login(self.user)
-        with override_settings(MEDIA_ROOT=self.temp_media_dir):
+        with override_settings(MEDIA_ROOT=self.temp_media_dir, SHAKE_SERVE_PROFILE_PHOTOS=True):
             avatar = self._generate_test_image_file("adrian_avatar.png")
             response = self.client.post(
                 reverse("profile_edit"),
@@ -503,6 +510,32 @@ class UserProfileTests(TestCase):
             self.assertTrue(bool(self.user.profile_photo))
             self.assertIn("profile_photos/", self.user.profile_photo.name)
             self.assertContains(response, self.user.profile_photo.url)
+
+    def _store_profile_photo(self):
+        self.user.profile_photo = self._generate_test_image_file("stored_avatar.png")
+        self.user.save()
+
+    def test_profile_photo_falls_back_to_initials_when_photos_are_not_served(self):
+        # DEBUG=False (production): MEDIA_ROOT is never URL-addressable.
+        self.client.force_login(self.user)
+        with override_settings(MEDIA_ROOT=self.temp_media_dir, SHAKE_SERVE_PROFILE_PHOTOS=False):
+            self._store_profile_photo()
+            self.assertEqual(self.user.avatar_url, "")
+            response = self.client.get(reverse("profile"))
+        self.assertNotContains(response, "profile_photos/")
+        self.assertContains(response, "shake-avatar-fallback")
+        self.assertContains(response, self.user.initials)
+
+    def test_profile_photo_falls_back_to_initials_when_file_is_missing(self):
+        self.client.force_login(self.user)
+        with override_settings(MEDIA_ROOT=self.temp_media_dir, SHAKE_SERVE_PROFILE_PHOTOS=True):
+            self._store_profile_photo()
+            self.assertIn("profile_photos/", self.user.avatar_url)
+            self.user.profile_photo.storage.delete(self.user.profile_photo.name)
+            self.assertEqual(self.user.avatar_url, "")
+            response = self.client.get(reverse("profile"))
+        self.assertNotContains(response, "profile_photos/")
+        self.assertContains(response, "shake-avatar-fallback")
 
     def test_profile_update_rejects_duplicate_email_from_another_user(self):
         self.client.force_login(self.user)

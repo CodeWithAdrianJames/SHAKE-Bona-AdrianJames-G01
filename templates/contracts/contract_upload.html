@@ -1,23 +1,23 @@
 {% extends "base.html" %}
 
-{% block title %}SHAKE — Upload Contract PDF{% endblock %}
+{% block title %}SHAKE — Upload contract PDF{% endblock %}
+
+{% block breadcrumb %}
+    <li class="breadcrumb-item"><a href="{% url 'contract_list' %}">Contracts</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Upload PDF</li>
+{% endblock %}
+
+{% block messages %}{% endblock %}
 
 {% block content %}
-<!-- Page header -->
 <div class="shake-page-head">
     <div class="shake-page-head-main">
-        <nav aria-label="breadcrumb">
-            <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="{% url 'contract_list' %}">Contracts</a></li>
-                <li class="breadcrumb-item active" aria-current="page">Upload PDF</li>
-            </ol>
-        </nav>
         <h1>Upload Ocean Freight Contract PDF</h1>
         <p class="shake-page-head-sub">Shake the contract loose, let the data settle. Parsing, table stitching, and storage all run on this device.</p>
     </div>
     <div class="shake-page-head-actions">
         <a href="{% url 'contract_list' %}" class="btn btn-outline-secondary">
-            <i class="ti ti-arrow-left me-1"></i>Back to Contracts
+            <i class="ti ti-arrow-left" aria-hidden="true"></i>Back to contracts
         </a>
     </div>
 </div>
@@ -25,76 +25,64 @@
 <div class="row g-4">
     <!-- Left (7): upload form -->
     <div class="col-12 col-lg-7">
-        <div class="card" id="shake-upload-card">
-            <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+        {# With nothing uploaded, the alert names the next step instead of a field count. #}
+        {% if form.errors and not form.files %}
+            {% include "includes/messages.html" with summary_detail="Select at least one contract PDF, then start extraction again." %}
+        {% else %}
+            {% include "includes/messages.html" %}
+        {% endif %}
+        <div class="card shake-form-card" id="shake-upload-card">
+            <div class="card-header">
                 <div>
                     <h2 class="mb-0">Select contract files</h2>
                     <p class="shake-card-sub">Digital vector-text <code>.pdf</code> only &middot; one or many per batch</p>
                 </div>
-                <span class="shake-pill shake-pill-info">Zero-cloud engine</span>
             </div>
 
-            <div class="card-body p-4">
+            <div class="card-body">
                 <form method="post" enctype="multipart/form-data" novalidate id="shake-upload-form" data-shake-upload>
                     {% csrf_token %}
-                    {% if form.non_field_errors %}
-                        <div class="alert alert-danger d-flex align-items-start gap-2" role="alert">
-                            <i class="ti ti-alert-octagon shake-alert-icon"></i>
-                            <div>{% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}</div>
-                        </div>
-                    {% endif %}
+                    {% include "includes/form_errors.html" %}
 
                     <!-- Carrier template hint (carrier_profile) -->
-                    <div class="mb-4">
-                        <span class="shake-form-block-title">Carrier</span>
-                        <label for="{{ form.carrier_profile.id_for_label }}" class="form-label mb-1">{{ form.carrier_profile.label }}</label>
-                        {{ form.carrier_profile }}
-                        {% for error in form.carrier_profile.errors %}
-                            <div class="invalid-feedback d-block text-danger small mt-1">
-                                <i class="ti ti-alert-circle me-1"></i>{{ error }}
-                            </div>
-                        {% endfor %}
-                        <div class="form-text small">{{ form.carrier_profile.help_text }}</div>
-                    </div>
+                    <fieldset class="shake-form-block">
+                        <legend class="shake-form-block-title">Carrier</legend>
+                        {% include "includes/form_field.html" with field=form.carrier_profile %}
+                    </fieldset>
 
                     <!-- PDF dropzone (pdf_files) -->
-                    <span class="shake-form-block-title">Contract PDFs</span>
-                    <div class="shake-dropzone mb-4" id="shake-dropzone" data-shake-dropzone>
-                        <div class="d-flex justify-content-center mb-2">
-                            {% include "partials/shake_state.html" with state="raw" %}
+                    <fieldset class="shake-form-block">
+                        <legend class="shake-form-block-title">Contract PDFs</legend>
+                        <div class="shake-dropzone" id="shake-dropzone" data-shake-dropzone>
+                            <span class="shake-icon-well shake-icon-well-white shake-dropzone-icon" aria-hidden="true"><i class="ti ti-cloud-upload"></i></span>
+                            <label for="{{ form.pdf_files.id_for_label }}" class="shake-dropzone-label">
+                                Drop contract PDFs here, or <span class="shake-dropzone-link">choose files</span>
+                            </label>
+                            <div class="shake-dropzone-summary" data-shake-file-summary aria-live="polite">No files selected yet.</div>
+                            <div class="shake-dropzone-input">{{ form.pdf_files }}</div>
+                            {# Shown once the script enhances the dropzone; without it the native file input above stays visible. #}
+                            <label for="{{ form.pdf_files.id_for_label }}" class="btn btn-sm btn-outline-secondary shake-dropzone-button">
+                                <i class="ti ti-folder-open" aria-hidden="true"></i>Choose files
+                            </label>
+                            <ul class="shake-file-list" data-shake-file-list aria-label="Selected files" hidden></ul>
+                            {% include "includes/field_feedback.html" with field=form.pdf_files %}
                         </div>
-                        <label for="{{ form.pdf_files.id_for_label }}" class="d-block fw-semibold mb-1">
-                            Drop contract PDFs here, or choose files <span class="text-danger" title="Required field">*</span>
-                        </label>
-                        <div class="shake-dropzone-summary mb-3" data-shake-file-summary aria-live="polite">No files selected yet.</div>
-                        <div class="shake-dropzone-input">{{ form.pdf_files }}</div>
-                        <ul class="shake-file-list" data-shake-file-list aria-label="Selected files" hidden></ul>
-                        {% for error in form.pdf_files.errors %}
-                            <div class="invalid-feedback d-block text-danger small mt-2">
-                                <i class="ti ti-alert-circle me-1"></i>{{ error }}
-                            </div>
-                        {% endfor %}
-                        <div class="form-text small mt-2">{{ form.pdf_files.help_text }}</div>
-                    </div>
+                    </fieldset>
 
-                    <div class="shake-extracting mb-3" role="status">
-                        {% include "partials/shake_mark.html" with tone="hull" size=44 %}
+                    <div class="shake-extracting" role="status">
+                        {% include "partials/shake_mark.html" with tone="light" size=40 %}
                         <div>
                             <div class="shake-extracting-title">Extracting&hellip; letting the data settle</div>
                             <p>Reading vector text, stitching tables across pages, and binding contract metadata. Keep this tab open.</p>
                         </div>
                     </div>
 
-                    <div class="shake-upload-actions d-flex flex-wrap justify-content-between align-items-center gap-2 pt-3 border-top">
-                        <div class="small text-secondary">
-                            <i class="ti ti-cpu me-1"></i>Metadata, 20GP/40GP/40HC/45HC rates &amp; port arbitraries
-                        </div>
-                        <div class="d-flex gap-2">
-                            <a href="{% url 'contract_list' %}" class="btn btn-outline-secondary">Cancel</a>
-                            <button type="submit" class="btn btn-primary px-4">
-                                <i class="ti ti-file-upload me-1"></i>Start Extraction
-                            </button>
-                        </div>
+                    <div class="shake-form-actions shake-upload-actions">
+                        <span class="shake-form-actions-hint"><i class="ti ti-stack-2" aria-hidden="true"></i>Extracts metadata, 20GP/40GP/40HC/45HC rates &amp; port arbitraries</span>
+                        <a href="{% url 'contract_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="ti ti-player-play" aria-hidden="true"></i>Start extraction
+                        </button>
                     </div>
                 </form>
             </div>
@@ -104,29 +92,28 @@
     <!-- Right (5): transformation steps and ingestion rules -->
     <div class="col-12 col-lg-5">
         <div class="shake-side-stack">
-            <div class="card shake-side-card">
+            <div class="card">
                 <div class="card-header"><h2 class="mb-0">What happens to your PDF</h2></div>
                 <div class="card-body">
                     <ol class="shake-steps" aria-label="Extraction pipeline">
                         <li class="shake-steps-item is-current" data-shake-step="1">
-                            {% include "partials/shake_state.html" with state="raw" %}
+                            <span class="shake-steps-num" aria-hidden="true">1</span>
                             <div>
-                                <div class="shake-steps-title">1 &middot; Raw</div>
+                                <div class="shake-steps-title">Raw <span class="shake-steps-state">Current step</span></div>
                                 <p>Unstructured carrier PDF. Every carrier formats it differently.</p>
                             </div>
-                            <span class="shake-steps-state"><span class="is-idle-label">Select</span><span class="is-done-label"><i class="ti ti-check" aria-hidden="true"></i> Ready</span></span>
                         </li>
-                        <li class="shake-steps-item is-dark" data-shake-step="2">
-                            {% include "partials/shake_state.html" with state="shake" %}
+                        <li class="shake-steps-item" data-shake-step="2">
+                            <span class="shake-steps-num" aria-hidden="true">2</span>
                             <div>
-                                <div class="shake-steps-title">2 &middot; SHAKE</div>
+                                <div class="shake-steps-title">SHAKE <span class="shake-steps-state">Current step</span></div>
                                 <p>Vector text, stitched tables, bound metadata.</p>
                             </div>
                         </li>
                         <li class="shake-steps-item" data-shake-step="3">
-                            {% include "partials/shake_state.html" with state="structured" %}
+                            <span class="shake-steps-num" aria-hidden="true">3</span>
                             <div>
-                                <div class="shake-steps-title">3 &middot; Structured</div>
+                                <div class="shake-steps-title">Structured <span class="shake-steps-state">Current step</span></div>
                                 <p>Clean rate rows, ready to review and export as XLSX, CSV, or JSON.</p>
                             </div>
                         </li>
@@ -134,13 +121,13 @@
                 </div>
             </div>
 
-            <div class="card shake-side-card">
+            <div class="card">
                 <div class="card-header"><h2 class="mb-0">Ingestion rules</h2></div>
                 <div class="card-body">
                     <ul class="shake-rule-list">
-                        <li><i class="ti ti-device-desktop" aria-hidden="true"></i><span><strong>100% local parsing.</strong> No cloud OCR or LLM calls; the file never leaves this workstation.</span></li>
-                        <li><i class="ti ti-hash" aria-hidden="true"></i><span><strong>SHA-256 duplicate protection.</strong> A PDF that was already ingested is blocked (BR-06).</span></li>
-                        <li><i class="ti ti-file-text" aria-hidden="true"></i><span><strong>Vector text only.</strong> Scanned or image-only PDFs are rejected (BR-07, BR-08).</span></li>
+                        <li><span class="shake-icon-well shake-icon-well-sm" aria-hidden="true"><i class="ti ti-device-desktop"></i></span><span><strong>100% local parsing.</strong> No cloud OCR or LLM calls; the file never leaves this workstation.</span></li>
+                        <li><span class="shake-icon-well shake-icon-well-sm" aria-hidden="true"><i class="ti ti-hash"></i></span><span><strong>SHA-256 duplicate protection.</strong> A PDF that was already ingested is blocked (BR-06).</span></li>
+                        <li><span class="shake-icon-well shake-icon-well-sm" aria-hidden="true"><i class="ti ti-file-text"></i></span><span><strong>Vector text only.</strong> Scanned or image-only PDFs are rejected (BR-07, BR-08).</span></li>
                     </ul>
                 </div>
             </div>
