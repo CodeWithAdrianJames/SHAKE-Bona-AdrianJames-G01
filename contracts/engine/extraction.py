@@ -410,10 +410,43 @@ def _is_page_boilerplate(text: str, running_texts: frozenset[str]) -> bool:
     return bool(PAGE_BOILERPLATE_RX.match(text)) or _signature(text) in running_texts
 
 
+PAGE_FURNITURE_TYPES = frozenset({"header", "footer"})
+
+
+def _table_has_amounts(node: dict) -> bool:
+    grid = table_grid(node, node.get("page number") or 1)
+    return any(_is_amount(cell) for row in grid.rows for cell in row)
+
+
+def content_nodes(kids: list[dict]) -> list[dict]:
+    """
+    Flatten OpenDataLoader page furniture into the reading-order content stream.
+
+    A rate table that opens consecutive pages with near-identical rows (e.g. an
+    ``ORIGIN`` block whose heading sits at the foot of the previous page) can be
+    classified as a running page header. Tables inside ``header``/``footer`` nodes
+    that carry monetary amounts are promoted back in place; furniture text and
+    amount-free furniture tables (letterheads, page counters) stay dropped.
+    """
+    flat: list[dict] = []
+    for node in kids:
+        if node.get("type") not in PAGE_FURNITURE_TYPES:
+            flat.append(node)
+            continue
+        for child in node.get("kids", []):
+            if child.get("type") != "table":
+                continue
+            if "page number" not in child:
+                child = {**child, "page number": node.get("page number")}
+            if _table_has_amounts(child):
+                flat.append(child)
+    return flat
+
+
 def extract(doc: Any, filename_stem: str = "UNKNOWN") -> dict[str, Any]:
     """Extract flat array JSON into structured dictionary payload."""
     data = doc.json if hasattr(doc, "json") else doc
-    kids_array = data.get("kids", [])
+    kids_array = content_nodes(data.get("kids", []))
 
     page_1_blocks = [
         clean_text(n.get("content", "").strip())
@@ -552,16 +585,22 @@ def extract(doc: Any, filename_stem: str = "UNKNOWN") -> dict[str, Any]:
                     current_context["origin_via_city"] = None
                 continue
 
-            # Detect multi-line ORIGIN / ORIGIN VIA cities
+            # Detect multi-line ORIGIN / ORIGIN VIA cities. VIA is tested first:
+            # ORIGIN_RX also matches "ORIGIN VIA : X" and would overwrite the origin.
+            m = ORIGIN_VIA_RX.search(txt)
+            if m:
+                via_city = clean_city(m.group(1))
+                current_context["origin_via_city"] = (
+                    None
+                    if same_city(via_city, current_context.get("origin_city"))
+                    else via_city
+                )
+                continue
+
             m = ORIGIN_RX.match(txt)
             if m:
                 current_context["origin_city"] = clean_city(m.group(1))
                 current_context.pop("origin_via_city", None)
-                continue
-
-            m = ORIGIN_VIA_RX.search(txt)
-            if m:
-                current_context["origin_via_city"] = clean_city(m.group(1))
                 continue
 
             m = RATE_OVER_RX.match(txt)

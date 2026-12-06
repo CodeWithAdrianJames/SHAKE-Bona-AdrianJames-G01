@@ -50,7 +50,12 @@ from contracts.services.pipeline import (
     ensure_default_carriers,
     ingest_uploaded_files,
 )
-from contracts.services.sample_contracts import VectorContractSpec, build_vector_contract_pdf
+from contracts.services.sample_contracts import (
+    RATE_HEADER,
+    VectorContractSpec,
+    _draw_ruled_table,
+    build_vector_contract_pdf,
+)
 from dashboard.views import UNAUTHORIZED_DASHBOARD_MESSAGE
 
 def _create_digital_pdf_bytes(
@@ -126,6 +131,53 @@ def _ast_table(page: int, rows: list[list[str]], lefts=_AST_COLUMN_LEFTS) -> dic
             for row in rows
         ],
     }
+
+
+ORPHAN_HEADING_CONTRACT_NAME = "ORPH0001N25_Contract.pdf"
+
+
+def _create_orphaned_origin_heading_pdf_bytes() -> bytes:
+    """
+    3-page rate contract whose ORIGIN headings sit at the foot of pages 1 and 2
+    while their rate tables open pages 2 and 3 (the ATL0347N25 pp. 10-12 layout).
+
+    Each heading is drawn as separate "ORIGIN" / ":" / city runs on one baseline,
+    and both top-of-page tables share the same geometry and destinations, which
+    OpenDataLoader classifies as a running page header.
+    """
+
+    def heading(page, y: float, origin: str, via: str) -> None:
+        for label, city, dy in (("ORIGIN", f"{origin}(CY)", 0), ("ORIGIN VIA", via, 14)):
+            page.insert_text((51, y + dy), label, fontsize=9)
+            page.insert_text((124, y + dy), ":", fontsize=9)
+            page.insert_text((142, y + dy), city, fontsize=9)
+
+    def rates(base: int) -> list[list[str]]:
+        return [
+            [dest, "", "CY", "USD", str(base + i), str(base + i + 50), str(base + i + 50), str(base + i + 100)]
+            for i, dest in enumerate(("DALIAN", "NINGBO", "QINGDAO", "SHANGHAI"))
+        ]
+
+    doc = pymupdf.open()
+    page1 = doc.new_page(width=612, height=792)
+    page1.insert_text((40, 60), "[NORTH AMERICA - ASIA (WB)]", fontsize=10)
+    heading(page1, 90, "SAVANNAH, GA", "SAVANNAH, GA")
+    _draw_ruled_table(page1, 110, [RATE_HEADER, *rates(1000)])
+    heading(page1, 750, "CHICAGO, IL", "LOS ANGELES, CA")
+
+    page2 = doc.new_page(width=612, height=792)
+    y = _draw_ruled_table(page2, 30, [RATE_HEADER, *rates(200)])
+    heading(page2, y + 25, "MIAMI, FL", "MIAMI, FL")
+    _draw_ruled_table(page2, y + 65, [RATE_HEADER, *rates(700)])
+    heading(page2, 750, "OAKLAND, CA", "OAKLAND, CA")
+
+    page3 = doc.new_page(width=612, height=792)
+    y = _draw_ruled_table(page3, 30, [RATE_HEADER, *rates(300)])
+    page3.insert_text((40, y + 30), "Rates are valid from 20250701 to 20250930", fontsize=9)
+
+    pdf_bytes = doc.tobytes()
+    doc.close()
+    return pdf_bytes
 
 
 class ContractModelConstraintTests(TestCase):
@@ -599,6 +651,120 @@ class CrossPageStitchingExtractionTests(SimpleTestCase):
             ]
         )
         self.assertEqual(len(extracted["tables"]), 2)
+
+    def test_orphaned_origin_heading_binds_rate_table_inside_page_header_node(self):
+        # OpenDataLoader (include_header_footer) wraps a top-of-page rate table it
+        # mistakes for a running header in a "header" node; the ORIGIN heading
+        # that owns it sits at the foot of the previous page.
+        extracted = self._extract(
+            [
+                _ast_text(1, "ORIGIN: SAVANNAH"),
+                _ast_table(1, [_AST_RATE_HEADER, ["SHANGHAI", "CY", "1000", "1200"]]),
+                _ast_text(
+                    1,
+                    "ORIGIN : CHICAGO, IL, UNITED STATES(CY) "
+                    "ORIGIN VIA : LOS ANGELES, CA, UNITED STATES",
+                ),
+                {
+                    "type": "header",
+                    "page number": 2,
+                    "kids": [
+                        _ast_text(2, "Confidential Service Contract"),
+                        _ast_table(2, [_AST_RATE_HEADER, ["DALIAN", "CY", "280", "350"]]),
+                    ],
+                },
+                {
+                    "type": "header",
+                    "page number": 3,
+                    "kids": [_ast_table(3, [["Contract No.", "Page"], ["SAV0412N25", "Page 3 of 3"]])],
+                },
+            ]
+        )
+
+        self.assertEqual(len(extracted["tables"]), 2)
+        bound = extracted["tables"][1]
+        self.assertEqual((bound["source_page_start"], bound["source_page_end"]), (2, 2))
+        self.assertEqual(bound["metadata"]["origin_city"], "CHICAGO")
+        self.assertEqual(bound["metadata"]["origin_via_city"], "LOS ANGELES")
+        self.assertEqual([row["Destination"] for row in bound["rows"]], ["DALIAN"])
+        self.assertEqual(extracted["tables"][0]["metadata"]["origin_city"], "SAVANNAH")
+
+    def test_multi_line_origin_via_heading_does_not_overwrite_origin(self):
+        # The PyMuPDF fallback emits the ORIGIN and ORIGIN VIA rows as two lines.
+        extracted = self._extract(
+            [
+                _ast_text(1, "ORIGIN : CHICAGO, IL, UNITED STATES(CY)"),
+                _ast_text(1, "ORIGIN VIA : LOS ANGELES, CA, UNITED STATES"),
+                _ast_table(2, [_AST_RATE_HEADER, ["DALIAN", "CY", "1150", "1200"]]),
+                _ast_text(2, "ORIGIN : MIAMI, FL, UNITED STATES(CY)"),
+                _ast_text(2, "ORIGIN VIA : MIAMI, FL, UNITED STATES"),
+                _ast_table(2, [_AST_RATE_HEADER, ["NINGBO", "CY", "535", "550"]]),
+            ]
+        )
+
+        self.assertEqual(
+            [
+                (t["metadata"]["origin_city"], t["metadata"]["origin_via_city"])
+                for t in extracted["tables"]
+            ],
+            [("CHICAGO", "LOS ANGELES"), ("MIAMI", None)],
+        )
+
+
+class OrphanedOriginHeadingPdfTests(SimpleTestCase):
+    """
+    Regression: an ORIGIN heading separated by a page break from its rate table
+    must bind to that table on both the OpenDataLoader and PyMuPDF fallback paths.
+    """
+
+    EXPECTED_TABLES = [
+        (1, 1, "SAVANNAH", None, ["DALIAN", "NINGBO", "QINGDAO", "SHANGHAI"]),
+        (2, 2, "CHICAGO", "LOS ANGELES", ["DALIAN", "NINGBO", "QINGDAO", "SHANGHAI"]),
+        (2, 2, "MIAMI", None, ["DALIAN", "NINGBO", "QINGDAO", "SHANGHAI"]),
+        (3, 3, "OAKLAND", None, ["DALIAN", "NINGBO", "QINGDAO", "SHANGHAI"]),
+    ]
+
+    def _extract_with(self, build) -> dict:
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            pdf_path = Path(tmp_dir) / ORPHAN_HEADING_CONTRACT_NAME
+            pdf_path.write_bytes(_create_orphaned_origin_heading_pdf_bytes())
+            ingested = build(pdf_path, Path(tmp_dir) / "ast")
+        return extract(ingested, filename_stem="ORPH0001N25_Contract")
+
+    def _assert_bound(self, extracted: dict) -> None:
+        self.assertEqual(
+            [
+                (
+                    t["source_page_start"],
+                    t["source_page_end"],
+                    t["metadata"].get("origin_city"),
+                    t["metadata"].get("origin_via_city"),
+                    [row["Destination"] for row in t["rows"]],
+                )
+                for t in extracted["tables"]
+            ],
+            self.EXPECTED_TABLES,
+        )
+        mapped = map_payload(extracted)
+        self.assertEqual(len(mapped.rates), 16)
+        chicago = [r for r in mapped.rates if r["origin_city"] == "CHICAGO"]
+        self.assertEqual(
+            [(r["destination_city"], r["BaseRate 20"], r["BaseRate 45"]) for r in chicago],
+            [("DALIAN", "200", "300"), ("NINGBO", "201", "301"),
+             ("QINGDAO", "202", "302"), ("SHANGHAI", "203", "303")],
+        )
+        self.assertTrue(
+            all((r["source_page_start"], r["source_page_end"]) == (2, 2) for r in chicago)
+        )
+
+    def test_pymupdf_fallback_binds_orphaned_origin_heading(self):
+        self._assert_bound(
+            self._extract_with(lambda pdf, _out: _build_pymupdf_fallback_document(pdf))
+        )
+
+    @skipUnless(shutil.which("java"), "OpenDataLoader requires a local Java runtime.")
+    def test_opendataloader_binds_orphaned_origin_heading(self):
+        self._assert_bound(self._extract_with(ingest_file))
 
 
 class MultiPageVectorPdfPipelineTests(TestCase):

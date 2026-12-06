@@ -13,6 +13,18 @@ from contracts.utils.logger import get_shared_logger
 
 logger = get_shared_logger(__name__)
 
+# Shared OpenDataLoader options. ``include_header_footer`` keeps page-furniture
+# nodes in the AST instead of deleting them: a rate table that opens consecutive
+# pages with near-identical rows can be misclassified as a running header, and
+# extract() promotes such data-bearing tables back into the content stream.
+CONVERT_OPTIONS: dict = {
+    "format": ["json", "markdown"],
+    "use_struct_tree": True,
+    "table_method": "cluster",
+    "include_header_footer": True,
+    "quiet": True,
+}
+
 
 def classify_document(file_path: Path, sample_pages: int = 3) -> DocumentType:
     file_path = Path(file_path)
@@ -108,10 +120,7 @@ def convert(file_path: Path, output_path: Path) -> None:
     opendataloader_pdf.convert(
         input_path=str(file_path),
         output_dir=str(output_path),
-        format=["json", "markdown"],
-        use_struct_tree=True,
-        table_method="cluster",
-        quiet=True,
+        **CONVERT_OPTIONS,
     )
     logger.info("Java-only conversion succeeded.")
 
@@ -125,10 +134,7 @@ def ingest_batch(
     opendataloader_pdf.convert(
         input_path=[str(p) for p in file_paths],
         output_dir=str(output_path),
-        format=["json", "markdown"],
-        use_struct_tree=True,
-        table_method="cluster",
-        quiet=True,
+        **CONVERT_OPTIONS,
     )
     logger.info(
         "Batch conversion of %d file(s) completed in %.0fms",
