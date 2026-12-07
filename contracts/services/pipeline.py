@@ -324,6 +324,42 @@ def _pymupdf_table_node(
     }
 
 
+def _block_text_rows(
+    block: dict[str, Any], table_rects: list[pymupdf.Rect]
+) -> list[tuple[pymupdf.Rect, str]]:
+    """
+    Group a text block's lines into visual rows, skipping text inside tables.
+
+    PyMuPDF reports each separately positioned run as its own line, so a heading
+    laid out as ``ORIGIN`` / ``:`` / ``LOS ANGELES, CA`` arrives as three lines on
+    one baseline. They are rejoined left to right into one context line, matching
+    the paragraph OpenDataLoader emits for the same row.
+    """
+    rows: list[list[tuple[pymupdf.Rect, str]]] = []
+    for line in block.get("lines", []):
+        content = "".join(span.get("text", "") for span in line.get("spans", [])).strip()
+        if not content:
+            continue
+        rect = pymupdf.Rect(line["bbox"])
+        center = pymupdf.Point((rect.x0 + rect.x1) / 2, (rect.y0 + rect.y1) / 2)
+        if any(center in table_rect for table_rect in table_rects):
+            continue
+        row = next((r for r in rows if r[0][0].y0 <= center.y <= r[0][0].y1), None)
+        if row is None:
+            rows.append([(rect, content)])
+        else:
+            row.append((rect, content))
+
+    joined: list[tuple[pymupdf.Rect, str]] = []
+    for row in rows:
+        row.sort(key=lambda item: item[0].x0)
+        bounds = pymupdf.Rect(row[0][0])
+        for rect, _ in row[1:]:
+            bounds |= rect
+        joined.append((bounds, " ".join(text for _, text in row)))
+    return joined
+
+
 def _build_pymupdf_fallback_document(pdf_path: Path) -> IngestedDocument:
     """
     Fallback AST builder using PyMuPDF when Java/OpenDataLoader is unavailable (Q6).
@@ -357,15 +393,7 @@ def _build_pymupdf_fallback_document(pdf_path: Path) -> IngestedDocument:
             for block in page.get_text("dict").get("blocks", []):
                 if block.get("type") != 0:
                     continue
-                for line in block.get("lines", []):
-                    content = "".join(span.get("text", "") for span in line.get("spans", []))
-                    content = content.strip()
-                    if not content:
-                        continue
-                    rect = pymupdf.Rect(line["bbox"])
-                    center = pymupdf.Point((rect.x0 + rect.x1) / 2, (rect.y0 + rect.y1) / 2)
-                    if any(center in table_rect for table_rect in table_rects):
-                        continue
+                for rect, content in _block_text_rows(block, table_rects):
                     positioned.append(
                         (
                             rect.y0,
