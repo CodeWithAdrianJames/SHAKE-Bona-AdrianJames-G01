@@ -26,7 +26,7 @@ All SDD requirements are implemented and verified by the automated suite (232 te
 | Functional requirements | `F-01` Auth & access · `F-02` Carrier profiles · `F-03` Single/batch ingestion · `F-04` Offline parsing & cross-page stitching · `F-05` Metadata association · `F-06` Base freight rates · `F-07` Arbitrary charges · `F-08` Viewer, CRUD, archiving & dashboards · `F-09` Multi-format exporters · `F-10` Job telemetry & export audit · `F-11` Local loopback REST API | Complete |
 | Business rules | `BR-01`–`BR-13` (incl. `BR-10` date range and `BR-13` distinct ports), enforced at the form/model layer and the database constraint layer | Complete |
 | PD3 hardening | Custom `404`/`500` pages · `.env` `DEBUG`/`SECRET_KEY` · `/media/` exposure limited to profile photos · IDOR isolation · `POST`-only actions + CSRF · `transaction.atomic()` · query optimization · server-side validation + PRG messages · PD2 `ISS-01`/`ISS-02` workarounds documented | Complete |
-| Documentation | `docs/traceability-matrix.md`, README test-runner instructions, feature specs `01`–`11`, context files | Complete (PD3 report PDF still to be committed) |
+| Documentation | `docs/traceability-matrix.md`, README test-runner instructions, feature specs `01`–`11`, context files | Complete |
 
 ## Completed
 
@@ -190,6 +190,10 @@ All SDD requirements are implemented and verified by the automated suite (232 te
   - Tests: `OrphanedOriginHeadingPdfTests` (a synthetic 3-page PDF reproducing both failures, run on the fallback and on OpenDataLoader) plus two AST tests in `CrossPageStitchingExtractionTests`; all four fail on the previous code.
   - Verified: `DATABASE_URL= manage.py test` ran 236 tests, OK (0 skipped). A rolled-back ingestion on local SQLite gave `ATL0347N25` 443 lanes / 1,698 freight prices on both engines (previously OpenDataLoader 427 / 1,634; fallback 443 / 1,698 with no origins), including Los Angeles p11 and Oakland p12 (8 lanes / 32 prices each), with 0 missing, extra, or shifted prices against an independent column-position parse of the PDF. `SAV0412N25`, `SHA0915E26`, and `MNL1104W26` extraction output is byte-identical to before on both engines.
   - Known, unchanged: the wrapped commodity tail `4.2, 4.3, 5, 6.2, 7` repeats on pp. 9, 13 and 18 in the fallback text, so it is filtered as a running line and the fallback commodity text ends at `CLASS 1, 2.2,2.3`; rates and lanes are unaffected.
+- **Final SDD and README (PD4) on `docs/final-srs-and-readme`. Documentation only: no source, settings, templates, or tests changed.**
+  - `docs/SHAKE-Bona-AdrianJames-G01-SDD.pdf` (21 pages) replaces the earlier design draft PDF (`docs/final-srs/`, removed). Content re-verified against the repository: 236 tests OK on SQLite (accounts 49, contracts 170, dashboard 17), `ATL0347N25` 443 lanes / 1,698 prices with `OLTK` → `UNKN` on both engines, seeded contracts 24 rates each (10 / 14 / 10 arbitrary charges).
+  - Adds functional / non-functional requirements, route map, ERD redrawn from the models, Render + Neon deployment, verification results, and Future Work / Known Limitations (`ORIGIN VIA` / `Destination Via` capture, non-UN/LOCODE code truncation, Could Have items, proxy-aware API guard).
+  - `README.md` updated for PD4: live deployment link (`https://shake-freight.onrender.com`, ~50 s Free-tier cold start), demo test accounts per role (demo Admin is app-level `ADMIN`, not Django staff), evaluator testing guide (seeded `SAV0412N25` / `SHA0915E26` / `MNL1104W26`, `samples/ATL0347N25_Contract.pdf` 443 lanes / 1,698 prices with `OLTK` → `UNKN`, `BR-06` duplicate behaviour, custom `404`), Render + Neon deployment steps (direct Neon URL, env vars incl. `PYTHON_VERSION=3.13.5`, `bash build.sh`, gunicorn + WhiteNoise, production constraints), dual-engine table, 236-test breakdown, `/` landing and `/admin/` route rows, hosted `/api/v1/` `401` note, and links to the SDD and progress report.
 
 ## In Progress
 
@@ -207,7 +211,8 @@ All SDD requirements are implemented and verified by the automated suite (232 te
 
 ## Open Questions
 
-- `docs/SHAKE-Bona-AdrianJames-G01-PD3.pdf` is linked from `README.md` but is not yet in the repository; it must be committed with the PD3 submission.
+- **Hosted loopback API guard (observed December 6, 2026):** on `https://shake-freight.onrender.com`, unauthenticated `GET /api/v1/contracts/1` and `POST /api/v1/ingest` return `401`, not the `403` the loopback guard should give, so Render's proxy reaches gunicorn from a loopback `REMOTE_ADDR` and only token / session authentication protects `/api/v1/` there. Should the guard reject proxied requests (for example when `RENDER_EXTERNAL_HOSTNAME` is set)? The progress report's ISS-02 (`403` on Render) does not match this.
+
 - Verification gaps recorded in `docs/traceability-matrix.md` §4: the DEBUG-only `/media/profile_photos/` URL pattern has no automated test (tests run with `DEBUG=False`; it was smoke-tested manually), and no test deletes a referenced `CarrierProfile` to exercise the `BR-11` `ON DELETE RESTRICT` FK. Should tests be added for these?
 - PD3 hardening: there are no web views that edit or delete `ArbitraryCharge` rows (they are read-only via detail, export, and the API, all ownership-scoped). Adding arbitrary-charge CRUD would be a new feature; it was deliberately not added in the hardening pass. Is it required?
 - Exports are downloaded with `GET /contracts/<pk>/export/<fmt>/`, which writes an `ExportRecord` audit row (a side effect on `GET`). It is kept as a download link so the UI is unchanged; should exports move to a `POST` form?
